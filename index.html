@@ -98,14 +98,14 @@ footer{font-size:12px;color:var(--muted);text-align:center;line-height:16px}
 .arms{display:flex;flex-direction:column;gap:2px;font-size:13.5px;font-weight:650;line-height:1.3}
 .arms .e{color:var(--effort-ink)}.arms .l{color:var(--load-ink)}
 .sliderrow{display:flex;align-items:center;gap:8px;margin:4px 0 0}
-.nudge{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:20px;font-weight:700;line-height:1;transition:background .15s,transform .15s cubic-bezier(.3,1.4,.5,1)}
+.nudge{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:26px;font-weight:600;line-height:1;transition:background .15s,transform .15s cubic-bezier(.3,1.4,.5,1)}
 .nudge:hover{background:var(--soft-2)}.nudge:active{transform:scale(.9)}
 .nudge:disabled{opacity:.4;cursor:default}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;margin:0;cursor:pointer;touch-action:pan-y}
 input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--soft-2)}
 input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--soft-2)}
-#fulcrum::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--effort) 0 var(--p),var(--load) var(--p) 100%)}
-#fulcrum::-moz-range-track{background:linear-gradient(90deg,var(--effort) 0 var(--p),var(--load) var(--p) 100%)}
+#fulcrum::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--load) 0 var(--p),var(--effort) var(--p) 100%)}
+#fulcrum::-moz-range-track{background:linear-gradient(90deg,var(--load) 0 var(--p),var(--effort) var(--p) 100%)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;margin-top:-10px;background:var(--card);border:4px solid var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.22);transition:transform .15s cubic-bezier(.3,1.5,.5,1)}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--card);border:4px solid var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.22)}
 input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
@@ -257,13 +257,13 @@ tbody tr:first-child td{background:color-mix(in srgb,var(--accent) 7%,transparen
     <div class="right">
       <section class="card hero" aria-label="Fulcrum position">
         <div class="hrow"><span class="lbl">Fulcrum</span><button class="info" type="button" data-tip="fulcrum" aria-label="About the fulcrum" aria-expanded="false"></button></div>
-        <div class="big"><span id="fPct">33%</span><div class="arms"><span class="e" id="effortTxt"></span><span class="l" id="loadTxt"></span></div></div>
+        <div class="big"><span id="fPct">67%</span><div class="arms"><span class="l" id="loadTxt"></span><span class="e" id="effortTxt"></span></div></div>
         <div class="sliderrow">
-          <button class="nudge" id="fMinus" aria-label="Move fulcrum toward the band end">&minus;</button>
-          <input type="range" id="fulcrum" min="10" max="90" step="1" value="33" aria-label="Fulcrum position, as a percent of the arm from the band end">
-          <button class="nudge" id="fPlus" aria-label="Move fulcrum toward the ball end">+</button>
+          <button class="nudge" id="fMinus" aria-label="Move fulcrum toward the ball, left">&lsaquo;</button>
+          <input type="range" id="fulcrum" min="10" max="90" step="1" value="60" aria-label="Fulcrum position, as a percent of the arm length measured from the ball end. Left is toward the ball, right is toward the band.">
+          <button class="nudge" id="fPlus" aria-label="Move fulcrum toward the band, right">&rsaquo;</button>
         </div>
-        <div class="ends"><span>toward the band</span><span>toward the ball</span></div>
+        <div class="ends"><span>toward the ball</span><span>toward the band</span></div>
         <div class="launchrow">
           <div class="guess"><div class="hrow"><label class="lbl" for="guess">Your guess (m)</label><button class="info" type="button" data-tip="guess" aria-label="About guessing" aria-expanded="false"></button></div><input type="number" id="guess" inputmode="decimal" min="0" step="any" placeholder="optional" autocomplete="off"></div>
           <button class="launch" id="launch">Launch</button>
@@ -289,7 +289,7 @@ tbody tr:first-child td{background:color-mix(in srgb,var(--accent) 7%,transparen
     <div class="tw">
       <table>
         <thead><tr>
-          <th scope="col">#</th><th scope="col" title="Arm length">Arm cm</th><th scope="col" title="Fulcrum position, percent from the band end">Fulcrum</th><th scope="col" title="Effort arm (band side)">Effort cm</th><th scope="col" title="Load arm (ball side)">Load cm</th><th scope="col" title="Mechanical advantage = effort arm / load arm">MA</th><th scope="col">Bands</th><th scope="col">Angle</th><th scope="col">Distance</th><th scope="col" title="Your guess before launching">Guess</th><th scope="col" title="How far your guess was from the actual distance">Off by</th>
+          <th scope="col">#</th><th scope="col" title="Arm length">Arm cm</th><th scope="col" title="Fulcrum position, percent of the arm from the ball end">Fulcrum</th><th scope="col" title="Effort arm (band side)">Effort cm</th><th scope="col" title="Load arm (ball side)">Load cm</th><th scope="col" title="Mechanical advantage = effort arm / load arm">MA</th><th scope="col">Bands</th><th scope="col">Angle</th><th scope="col">Distance</th><th scope="col" title="Your guess before launching">Guess</th><th scope="col" title="How far your guess was from the actual distance">Off by</th>
         </tr></thead>
         <tbody id="rows"></tbody>
       </table>
@@ -305,7 +305,7 @@ tbody tr:first-child td{background:color-mix(in srgb,var(--accent) 7%,transparen
     <li>Mechanical advantage below 1 versus above 1: what do you gain and what do you lose?</li>
     <li>Predict, then test: where should the fulcrum go to hit 4 m? (Type your guess in the box next to Launch.)</li>
   </ol>
-  <p class="note">About the model: it is simplified. There is no air drag and the rubber band energy is idealized, so real catapults will differ, but the trend matches. The best fulcrum spot comes from two things pulling against each other: a longer effort arm stretches the band more, while a longer load arm makes the ball end move faster.</p>
+  <p class="note">Simplified model: rubber band stores energy like a spring, 60% reaches the arm and ball, air drag included. Real catapults will differ, but the trend matches. The best fulcrum spot comes from two things pulling against each other: a longer effort arm stretches the band more, while a longer load arm makes the ball end move faster.</p>
 </div>
 
 <div class="pop" id="popSetup" role="dialog" aria-label="Catapult setup" tabindex="-1">
@@ -351,20 +351,57 @@ tbody tr:first-child td{background:color-mix(in srgb,var(--accent) 7%,transparen
 "use strict";
 /* ---------- physics ---------- */
 var G=9.8, BALL=0.046, ETA=0.6, TH0=0.70, K_BAND=360, BAND_MULT=[0,0.6,1,1.35]; /* N/m for 2 bands; extra bands add less (they stretch less, rest on each other) */
+var CD=0.25, RHO=1.2, DIAM=0.0427, KD=0.5*RHO*CD*Math.PI*Math.pow(DIAM/2,2)/BALL; /* air drag per unit mass: a = -KD*|v|*v */
+function flight(x0,h0,vx,vy){
+  /* RK4, dt = 2 ms, until the ball reaches the ground (y = 0) */
+  var dt=0.002,x=x0,y=h0,u=vx,w=vy,t=0,ts=[0],xs=[x0],ys=[h0],apex=h0,apexX=x0,n=0;
+  function acc(u,w){var sp=Math.sqrt(u*u+w*w);return [-KD*sp*u,-G-KD*sp*w]}
+  while(n<30000){
+    var k1=acc(u,w),
+        k2=acc(u+k1[0]*dt/2,w+k1[1]*dt/2),
+        k3=acc(u+k2[0]*dt/2,w+k2[1]*dt/2),
+        k4=acc(u+k3[0]*dt,w+k3[1]*dt);
+    var nu=u+dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),nw=w+dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);
+    var nx=x+dt/6*(u+2*(u+k1[0]*dt/2)+2*(u+k2[0]*dt/2)+(u+k3[0]*dt));
+    var ny=y+dt/6*(w+2*(w+k1[1]*dt/2)+2*(w+k2[1]*dt/2)+(w+k3[1]*dt));
+    n++;
+    if(ny<=0){var fr=y/(y-ny);x=x+fr*(nx-x);t=t+fr*dt;ts.push(t);xs.push(x);ys.push(0);break}
+    x=nx;y=ny;u=nu;w=nw;t+=dt;
+    if(y>apex){apex=y;apexX=x}
+    if(n%5===0){ts.push(t);xs.push(x);ys.push(y)}
+  }
+  return {ts:ts,xs:xs,ys:ys,tf:t,d:x,apex:apex,apexX:apexX};
+}
+var simCache={};
 function sim(Lcm,fPct,bands,angDeg){
-  var L=Lcm/100, a=L*fPct/100, b=L-a, M=0.03*L/0.30;
+  var key=Lcm+"|"+fPct+"|"+bands+"|"+angDeg;
+  if(simCache[key])return simCache[key];
+  var L=Lcm/100, b=L*fPct/100, a=L-b, M=0.03*L/0.30;
   var I=M*(a*a*a+b*b*b)/(3*L);
   var E=0.5*(K_BAND*BAND_MULT[bands])*Math.pow(a*TH0,2);
   var v=b*Math.sqrt(2*ETA*E/(I+BALL*b*b));
-  var p=angDeg*Math.PI/180, h0=0.08+b*Math.sin(p), x0=b*Math.cos(p);
-  var vx=v*Math.cos(p), vy=v*Math.sin(p);
-  var tf=(vy+Math.sqrt(vy*vy+2*G*h0))/G;
-  return {a:a,b:b,v:v,vx:vx,vy:vy,h0:h0,x0:x0,tf:tf,d:x0+vx*tf,ma:a/b,sm:b/a,apex:h0+vy*vy/(2*G)};
+  /* the ball end swings up and over: the arm stops phi above horizontal on the ball side (pointing up and back),
+     so the ball leaves at elevation theta = 90 deg - phi, from behind the fulcrum */
+  var th=angDeg*Math.PI/180, phi=Math.PI/2-th;
+  var h0=0.08+b*Math.sin(phi), x0=-b*Math.cos(phi);
+  var vx=v*Math.cos(th), vy=v*Math.sin(th);
+  var f=flight(x0,h0,vx,vy);
+  var r={a:a,b:b,v:v,phi:phi,vx:vx,vy:vy,h0:h0,x0:x0,pts:f,tf:f.tf,d:f.d,apex:f.apex,apexX:f.apexX,ma:a/b,sm:b/a};
+  if(Object.keys(simCache).length>600)simCache={};
+  simCache[key]=r;return r;
 }
+function trajPoint(m,t){
+  var P=m.pts,n=P.ts.length;t=clamp(t,0,m.tf);
+  var i=Math.min(n-2,Math.floor(t/0.01));
+  while(i<n-2&&P.ts[i+1]<t)i++;while(i>0&&P.ts[i]>t)i--;
+  var span=P.ts[i+1]-P.ts[i],f=span>0?(t-P.ts[i])/span:0;
+  return [P.xs[i]+(P.xs[i+1]-P.xs[i])*f,P.ys[i]+(P.ys[i+1]-P.ys[i])*f];
+}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
 window.CatapultLab={sim:sim};
 
 /* ---------- state ---------- */
-var S={L:30,mine:30,isMine:false,combos:[],best:{},f:33,bands:2,ang:45,shots:[],n:0,target:{on:false,d:4},busy:false};
+var S={L:30,mine:30,isMine:false,combos:[],best:{},f:60,bands:2,ang:45,shots:[],n:0,target:{on:false,d:4},busy:false};
 var A={phi:-TH0,cup:true,zoom:1,swing:null,wob:null,tween:null,zt:null,flight:null,bounce:null,dust:[],confetti:[],flash:null,raf:0,s:0};
 var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)");
 function reduced(){return !!(reduce&&reduce.matches)}
@@ -372,7 +409,6 @@ var $=function(i){return document.getElementById(i)};
 function fmt(x,d){return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d)}
 function trim(x){return String(Math.round(x*10)/10)}
 function cur(){return sim(S.L,S.f,S.bands,S.ang)}
-function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
 function dark(){return document.documentElement.getAttribute("data-theme")==="dark"}
 function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
 var INFO='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="7.2" stroke="currentColor" stroke-width="1.5"/><path d="M9 8.2v4.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="5.6" r="1" fill="currentColor"/></svg>';
@@ -414,27 +450,30 @@ function ball(ctx,x,y,r,rot){
 }
 
 /* ---------- builder drawing ---------- */
+/* The ball (load) end is on the LEFT, the band (effort) end on the RIGHT.
+   phi = how far the ball end is above horizontal. Cocked: -TH0 (ball end held down). On release the band
+   pulls its end down and the ball end swings up and over to the stop at phi = 90 deg - launch angle. */
 function drawBuild(){
   var ctx=cb,w=size.b.w,h=size.b.h,m=cur(),L=S.L;
   var fs=clamp(w/58,12,15);
   ctx.clearRect(0,0,w,h);
-  var a=m.a*100,b=m.b*100,angR=S.ang*Math.PI/180;
+  var a=m.a*100,b=m.b*100,phiS=m.phi;
   var gb=28,gy=h-gb;
-  var Hp=Math.max(8,b*Math.sin(TH0)+2.5,a*Math.sin(angR)+2);
-  var need=Math.max(Hp+b*Math.sin(angR),Hp+a*Math.sin(TH0))+4;
+  var Hp=Math.max(8,b*Math.sin(TH0)+2.5,a*Math.sin(phiS)+2);
+  var need=Math.max(Hp+b*Math.sin(phiS),Hp+a*Math.sin(TH0))+4;
   var sT=Math.min(0.74*w/L,0.9*(gy-10)/need);
   if(!A.s||reduced())A.s=sT;else{A.s+=(sT-A.s)*0.25;if(Math.abs(sT-A.s)>0.02)kick();else A.s=sT}
   var s=A.s;
-  var px=w/2-(b-a)/2*s,py=gy-Hp*s;
-  var phi=A.phi,ux=Math.cos(phi),uy=-Math.sin(phi),nx=-Math.sin(phi),ny=-Math.cos(phi);
+  var px=w/2+(b-a)/2*s,py=gy-Hp*s;
+  var phi=A.phi,ux=-Math.cos(phi),uy=-Math.sin(phi),nx=Math.sin(phi),ny=-Math.cos(phi);
   var ink=css("--ink"),muted=css("--muted"),eI=css("--effort-ink"),lI=css("--load-ink");
   ctx.save();
   if(A.zoom!==1){var zy=py;ctx.translate(px,zy);ctx.scale(A.zoom,A.zoom);ctx.translate(-px,-zy)}
   /* ground */
   ctx.fillStyle=css("--ground");ctx.fillRect(-w,gy,w*3,gb*3);
   ctx.fillStyle=css("--line");ctx.fillRect(-w,gy,w*3,2);
-  /* stop mark */
-  var stopX=px+Math.cos(angR)*b*s,stopY=py-Math.sin(angR)*b*s;
+  /* stop mark (ball side, up and back) */
+  var stopX=px-Math.cos(phiS)*b*s,stopY=py-Math.sin(phiS)*b*s;
   ctx.save();ctx.setLineDash([4,6]);ctx.strokeStyle=muted;ctx.globalAlpha=.55;ctx.lineWidth=1.6;
   ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(stopX,stopY);ctx.stroke();ctx.restore();
   ctx.fillStyle=muted;ctx.beginPath();ctx.arc(stopX,stopY,3.5,0,7);ctx.fill();
@@ -448,9 +487,9 @@ function drawBuild(){
   ctx.strokeStyle="rgba(16,27,46,.28)";ctx.lineWidth=1;ctx.stroke();
   ctx.fillStyle=muted;ctx.font="650 "+fs+"px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillText("fulcrum "+S.f+"%",px,gy+gb/2+3);
-  /* band */
+  /* band: from the right (effort) end down to a ground anchor */
   var Ex=px-ux*a*s,Ey=py-uy*a*s;
-  var ax=px-Math.cos(TH0)*a*s-6;
+  var ax=px+Math.cos(TH0)*a*s+6;
   ctx.lineCap="round";
   for(var i=0;i<S.bands;i++){
     var off=(i-(S.bands-1)/2)*5.5;
@@ -458,26 +497,28 @@ function drawBuild(){
     ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ax+off-.8,gy);ctx.lineTo(Ex+off*.4-.8,Ey);ctx.stroke();
   }
   ctx.fillStyle=css("--band");ctx.beginPath();ctx.arc(ax,gy,4.5,0,7);ctx.fill();
-  /* wooden arm */
+  /* wooden arm (drawn from the effort end to the load end) */
   var Lx=px+ux*b*s,Ly=py+uy*b*s;
   var ang=Math.atan2(Ly-Ey,Lx-Ex),len=Math.hypot(Lx-Ex,Ly-Ey),effLen=a*s;
+  var under=Math.cos(ang)<0?-thick/2:thick/2-3.2;
   ctx.save();ctx.translate(Ex,Ey);ctx.rotate(ang);
   var wg=ctx.createLinearGradient(0,-thick/2,0,thick/2);
-  wg.addColorStop(0,"#f1d8a8");wg.addColorStop(.55,"#e3bd82");wg.addColorStop(1,"#d3a767");
+  if(Math.cos(ang)<0){wg.addColorStop(0,"#d3a767");wg.addColorStop(.45,"#e3bd82");wg.addColorStop(1,"#f1d8a8")}
+  else{wg.addColorStop(0,"#f1d8a8");wg.addColorStop(.55,"#e3bd82");wg.addColorStop(1,"#d3a767")}
   ctx.fillStyle=wg;rr(ctx,0,-thick/2,len,thick,Math.min(4,thick/2));ctx.fill();
   ctx.strokeStyle="rgba(120,80,30,.16)";ctx.lineWidth=1;
   [-.26,.02,.28].forEach(function(o,k){ctx.beginPath();ctx.moveTo(4+k*9,o*thick);ctx.bezierCurveTo(len*.3,o*thick+(k-1)*1.4,len*.6,o*thick-(k-1)*1.4,len-4,o*thick+(k-1)*.8);ctx.stroke()});
-  ctx.fillStyle=css("--effort");ctx.fillRect(1,thick/2-3.2,Math.max(0,effLen-1),3.2);
-  ctx.fillStyle=css("--load");ctx.fillRect(effLen,thick/2-3.2,Math.max(0,len-effLen-1),3.2);
+  ctx.fillStyle=css("--effort");ctx.fillRect(1,under,Math.max(0,effLen-1),3.2);
+  ctx.fillStyle=css("--load");ctx.fillRect(effLen,under,Math.max(0,len-effLen-1),3.2);
   ctx.strokeStyle="rgba(110,72,26,.5)";ctx.lineWidth=1;rr(ctx,0,-thick/2,len,thick,Math.min(4,thick/2));ctx.stroke();
   ctx.restore();
   /* pivot pin */
   ctx.fillStyle="#d6dce6";ctx.strokeStyle="#5b6678";ctx.lineWidth=2;
   ctx.beginPath();ctx.arc(px,py,Math.max(3.5,thick*.3),0,7);ctx.fill();ctx.stroke();
-  /* cup + ball */
+  /* cup + ball on the left end */
   var r=clamp(1.9*s,5,20);
   var Bx=Lx-ux*r*.25+nx*(thick/2+r*.7),By=Ly-uy*r*.25+ny*(thick/2+r*.7);
-  ctx.save();ctx.translate(Bx,By);ctx.rotate(-phi);
+  ctx.save();ctx.translate(Bx,By);ctx.rotate(phi);
   ctx.strokeStyle="#b78a4e";ctx.lineWidth=Math.max(2,r*.2);ctx.lineCap="round";
   ctx.beginPath();ctx.arc(0,0,r+Math.max(2,r*.2),0.1*Math.PI,0.9*Math.PI);ctx.stroke();ctx.restore();
   if(A.cup)ball(ctx,Bx,By,r,0);
@@ -486,8 +527,9 @@ function drawBuild(){
   var emx=(Ex+px)/2+nx*off2,emy=(Ey+py)/2+ny*off2,lmx=(Lx+px)/2+nx*off2,lmy=(Ly+py)/2+ny*off2;
   pill(ctx,"Effort arm "+trim(a)+" cm",emx,Math.max(fs+4,emy),eI,fs,w);
   pill(ctx,"Load arm "+trim(b)+" cm",lmx,Math.max(fs+4,lmy),lI,fs,w);
-  ctx.fillStyle=muted;ctx.font="650 "+fs+"px "+FONT;ctx.textAlign=stopX>w-90?"right":"left";ctx.textBaseline="middle";
-  ctx.fillText("stop "+S.ang+"°",stopX+(stopX>w-90?-9:9),Math.max(fs+4,stopY));
+  var leftSide=stopX>130;
+  ctx.fillStyle=muted;ctx.font="650 "+fs+"px "+FONT;ctx.textAlign=leftSide?"right":"left";ctx.textBaseline="middle";
+  ctx.fillText("launches at "+S.ang+"°",stopX+(leftSide?-9:9),Math.max(fs+4,stopY));
   ctx.restore();
 }
 
@@ -497,15 +539,15 @@ function visibleShots(){
 }
 function rangeScale(){
   var w=size.r.w,h=size.r.h,sh=visibleShots();
-  var needR=8,needH=1.6;
-  sh.forEach(function(k){needR=Math.max(needR,k.m.d+0.7);needH=Math.max(needH,k.m.apex+0.35)});
+  var needR=8,needH=1.6,negM=0.3;
+  sh.forEach(function(k){needR=Math.max(needR,k.m.d+0.7);needH=Math.max(needH,k.m.apex+0.35);negM=Math.max(negM,-k.m.x0+0.15)});
   if(S.target.on)needR=Math.max(needR,S.target.d+0.8);
-  var padL=22,padR=16,gb=28,top=16;
-  var ppm=Math.min((w-padL-padR)/needR,(h-gb-top)/needH);
-  return {ppm:ppm,padL:padL,gy:h-gb,gb:gb,R:(w-padL-padR)/ppm};
+  var padL=14,padR=16,gb=28,top=16;
+  var ppm=Math.min((w-padL-padR)/(needR+negM),(h-gb-top)/needH);
+  return {ppm:ppm,padL:padL,x0:padL+negM*ppm,gy:h-gb,gb:gb,R:(w-padL-padR)/ppm-negM};
 }
 function drawRange(now){
-  var ctx=cr,w=size.r.w,h=size.r.h,sc=rangeScale(),ppm=sc.ppm,gy=sc.gy,x0=sc.padL;
+  var ctx=cr,w=size.r.w,h=size.r.h,sc=rangeScale(),ppm=sc.ppm,gy=sc.gy,x0=sc.x0;
   var fs=clamp(w/64,12,15);
   var ink=css("--ink"),muted=css("--muted"),acc=css("--accent");
   ctx.clearRect(0,0,w,h);
@@ -525,8 +567,8 @@ function drawRange(now){
     ctx.fillText(t+(t===0?" m":""),Math.max(tx,12),gy+sc.gb/2+3);
   }
   /* launcher mark */
-  ctx.fillStyle="#9aa6bb";rr(ctx,x0-5,gy-14,10,14,2);ctx.fill();
-  ctx.strokeStyle="#d6a966";ctx.lineWidth=3;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x0-8,gy-10);ctx.lineTo(x0+9,gy-18);ctx.stroke();
+ctx.fillStyle="#9aa6bb";rr(ctx,x0-5,gy-12,10,12,2);ctx.fill();
+  ctx.strokeStyle="#d6a966";ctx.lineWidth=3;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x0+10,gy-9);ctx.lineTo(x0-9,gy-20);ctx.stroke();
   /* target */
   if(S.target.on){
     var tx0=x0+(S.target.d-0.25)*ppm,tw=0.5*ppm;
@@ -539,10 +581,10 @@ function drawRange(now){
     ctx.fillText(fmt(S.target.d,1)+" m",Math.min(w-24,fx),gy-44);
   }
   function path(k,upto){
-    ctx.beginPath();var n=60,tmax=k.m.tf*upto;
-    for(var i=0;i<=n;i++){var tt=tmax*i/n;
-      var X=x0+(k.m.x0+k.m.vx*tt)*ppm,Y=gy-(k.m.h0+k.m.vy*tt-0.5*G*tt*tt)*ppm;
-      if(i===0)ctx.moveTo(X,Y);else ctx.lineTo(X,Y);}
+    var P=k.m.pts,tmax=k.m.tf*upto;ctx.beginPath();
+    ctx.moveTo(x0+P.xs[0]*ppm,gy-P.ys[0]*ppm);
+    for(var i=1;i<P.ts.length&&P.ts[i]<=tmax;i++)ctx.lineTo(x0+P.xs[i]*ppm,gy-P.ys[i]*ppm);
+    var e=trajPoint(k.m,tmax);ctx.lineTo(x0+e[0]*ppm,gy-e[1]*ppm);
   }
   var sh=S.shots.slice(-6),curShot=A.flight?A.flight.shot:(sh.length?sh[sh.length-1]:null);
   ctx.lineCap="round";
@@ -550,7 +592,7 @@ function drawRange(now){
   sh.forEach(function(k){
     if(k===curShot)return;
     ctx.strokeStyle=ink;ctx.globalAlpha=.26;ctx.lineWidth=2;ctx.setLineDash([5,5]);path(k,1);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
-    var ax=x0+(k.m.x0+k.m.vx*k.m.vy/G)*ppm,ay=gy-k.m.apex*ppm;
+    var ax=x0+k.m.apexX*ppm,ay=gy-k.m.apex*ppm;
     ctx.fillStyle=muted;ctx.font="650 "+(fs-1)+"px "+FONT;ctx.textAlign="center";ctx.textBaseline="bottom";
     var lab=k.f+"%",lx2=clamp(ax,26,w-26),ly=Math.max(fs*2+6,ay-5);
     for(var q=0;q<8&&placed.some(function(o){return Math.abs(o[0]-lx2)<46&&Math.abs(o[1]-ly)<fs+1});q++)ly-=fs+2;
@@ -561,9 +603,8 @@ function drawRange(now){
     ctx.strokeStyle=acc;ctx.lineWidth=3.5;path(curShot,up);ctx.stroke();
     var R=clamp(ppm*0.1,7,10);
     if(A.flight){
-      var tt=curShot.m.tf*up;
-      var bx=x0+(curShot.m.x0+curShot.m.vx*tt)*ppm,by=gy-(curShot.m.h0+curShot.m.vy*tt-0.5*G*tt*tt)*ppm;
-      ball(ctx,bx,by,R,(now-A.flight.t0)/1000*14);
+      var bp=trajPoint(curShot.m,curShot.m.tf*up);
+      ball(ctx,x0+bp[0]*ppm,gy-bp[1]*ppm,R,(now-A.flight.t0)/1000*14);
     }else{
       var lx=x0+curShot.m.d*ppm;
       ctx.fillStyle=acc;ctx.beginPath();ctx.arc(lx,gy,5,0,7);ctx.fill();
@@ -646,15 +687,15 @@ function launch(){
   $("guess").value="";
   $("vv").innerHTML=fmt(m.v,1)+"<small>m/s</small>";$("tSpeed").classList.remove("dim");
   $("dd").innerHTML="&hellip;";$("tDist").classList.add("dim");$("dNote").textContent="";
-  if(reduced()){A.phi=S.ang*Math.PI/180;A.cup=false;S.shots.push(shot);record(shot,performance.now());recock();return}
-  A.swing={t0:performance.now(),dur:200,from:A.phi,to:S.ang*Math.PI/180,shot:shot};
+  if(reduced()){A.phi=m.phi;A.cup=false;S.shots.push(shot);record(shot,performance.now());recock();return}
+  A.swing={t0:performance.now(),dur:200,from:A.phi,to:m.phi,shot:shot};
   zoomTo(1.2,250,easeOut,0);kick();
 }
 function land(now){
   var shot=A.flight.shot;A.flight=null;S.shots.push(shot);
   if(!reduced()){
     A.bounce={t0:now,dur:420};
-    var sc=rangeScale(),lx=sc.padL+shot.m.d*sc.ppm;
+    var sc=rangeScale(),lx=sc.x0+shot.m.d*sc.ppm;
     for(var i=0;i<9;i++)A.dust.push({x:lx,y:sc.gy-3,vx:(i-4)*7+(Math.random()-.5)*6,vy:-6-Math.random()*16,r:3+Math.random()*3,t0:now,dur:520});
   }
   record(shot,now);
@@ -688,7 +729,7 @@ function record(shot,now){
 }
 function celebrate(now){
   if(reduced())return;
-  var sc=rangeScale(),fx=sc.padL+S.target.d*sc.ppm,cols=[css("--accent"),css("--load"),css("--effort"),css("--good")];
+  var sc=rangeScale(),fx=sc.x0+S.target.d*sc.ppm,cols=[css("--accent"),css("--load"),css("--effort"),css("--good")];
   for(var i=0;i<46;i++){var ang=-Math.PI/2+(Math.random()-.5)*2.2,sp=140+Math.random()*260;
     A.confetti.push({x:fx,y:sc.gy-20,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,r:Math.random()*6,w:(Math.random()-.5)*14,c:cols[i%4],t0:now});}
   A.flash={t0:now,text:"Bullseye!"};
@@ -788,9 +829,9 @@ function legendShape(m,c){
 function syncUI(){
   var m=cur(),a=m.a*100,b=m.b*100;
   $("fPct").textContent=S.f+"%";
-  $("fulcrum").setAttribute("aria-valuetext",S.f+" percent, effort arm "+trim(a)+" centimeters");
-  $("effortTxt").textContent=S.f+"% × "+trim(S.L)+" cm = "+trim(a)+" cm effort";
-  $("loadTxt").textContent=trim(b)+" cm load";
+  $("fulcrum").setAttribute("aria-valuetext",S.f+" percent from the ball end, load arm "+trim(b)+" centimeters");
+  $("loadTxt").textContent=S.f+"% × "+trim(S.L)+" cm = "+trim(b)+" cm load arm";
+  $("effortTxt").textContent=trim(a)+" cm effort arm";
   $("fulcrum").style.setProperty("--p",((S.f-10)/80*100)+"%");
   $("angOut").textContent=S.ang+"°";
   $("ma").textContent=fmt(m.ma,2);
@@ -845,7 +886,7 @@ $("bTheme").onclick=function(){setTheme(dark()?"light":"dark",true)};
 
 /* ---------- panels: popovers, tips, sheet, modal ---------- */
 var TIPS={
-  fulcrum:"The fulcrum is the pivot the arm rests on. The effort arm is the band side; the load arm holds the ball.",
+  fulcrum:"The fulcrum is the pivot the arm rests on. The load arm holds the ball (left); the effort arm is the band side (right). The percent is how far the fulcrum is from the ball end, as a share of the whole arm.",
   ma:function(){var m=cur();return "Effort arm ÷ load arm. "+(m.ma<0.95?"Below 1: you push harder, the ball end moves faster.":m.ma>1.05?"Above 1: the push is easier, but the ball end moves slower.":"About 1: the push and the ball end move about the same.")+" The ball end moves "+fmt(m.sm,1)+" times as fast as the band end."},
   speed:"How fast the ball leaves the cup, in meters per second.",
   dist:"How far the ball lands from the base of the fulcrum.",
@@ -854,7 +895,7 @@ var TIPS={
   range:"Dashed lines are your earlier shots, labeled with the fulcrum percent. The ruler grows to fit long shots.",
   arm:"The length of the arm. Pick Mine to match your real catapult.",
   bands:"More rubber bands pull harder, but three bands do not pull three times as hard.",
-  angle:"Where the stop catches the arm. The ball flies off at this angle.",
+  angle:"The angle the ball flies off at. The stop catches the arm so the ball leaves at this angle, heading toward the ruler.",
   target:"Land within 25 cm of the flag to win. New target picks a different distance."
 };
 var stack=[],app=$("app"),scrim=$("scrim"),lastTipTrg=null;
