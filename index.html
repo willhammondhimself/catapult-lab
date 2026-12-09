@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catapult Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1b2d'/%3E%3Cpath d='M16 17 L11 27 L21 27 Z' fill='%23fff'/%3E%3Cpath d='M5 22 L27 10' stroke='%233556d8' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='25' cy='7' r='3.2' fill='%23f0540f'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#eef2f7; --card:#ffffff; --stage:#f6f9fd; --ink:#0f1b2d; --muted:#4f5e78; --line:#d5dde8; --soft:#e6ecf4;
+  --effort:#0f8b7d; --effort-ink:#0a6a5f; --load:#3556d8; --load-ink:#2c47b8;
+  --accent:#d93f0a; --accent-hover:#c23a0a; --on-accent:#ffffff;
+  --ground:#dfe6ef; --ground-alt:#d3dce8; --band:#b98a58; --good:#16794a; --good-soft:rgba(22,163,74,.22);
+  --focus:#3556d8; --shadow:0 1px 2px rgba(15,27,45,.06),0 6px 20px rgba(15,27,45,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0b1220; --card:#131d30; --stage:#0f1828; --ink:#e8eef8; --muted:#a2b0c8; --line:#27344d; --soft:#1b2740;
+    --effort:#2dd4bf; --effort-ink:#4fe0cd; --load:#7c9bff; --load-ink:#9bb2ff;
+    --accent:#ff7a3d; --accent-hover:#ff8d57; --on-accent:#1a0b02;
+    --ground:#1a2740; --ground-alt:#16213a; --band:#c89a68; --good:#4ade80; --good-soft:rgba(74,222,128,.25);
+    --focus:#9bb2ff; --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:16px 16px 28px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:4px 0 14px}
+h1{font-size:28px;line-height:1.1;margin:0;letter-spacing:-.01em;font-weight:750}
+.tag{margin:0;color:var(--muted);font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.pad{padding:16px}
+h2{font-size:15px;margin:0 0 10px;font-weight:700}
+.main{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.left,.right{display:contents}
+#build{order:1}.hero{order:2}#range{order:3}.reads{order:4}.opts{order:5}.targetcard{order:6}
+canvas{display:block;width:100%;border-radius:15px}
+#build canvas{height:clamp(230px,56vw,380px);background:var(--stage)}
+#range canvas{height:clamp(150px,30vw,230px);background:var(--stage)}
+#build,#range{overflow:hidden}
+/* controls */
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.arms{font-size:19px;font-weight:700;margin:0 0 4px;display:flex;flex-wrap:wrap;gap:4px 18px}
+.arms .e{color:var(--effort-ink)}.arms .l{color:var(--load-ink)}
+.arms small{font-weight:500;color:var(--muted);font-size:14px}
+.sliderrow{display:flex;align-items:center;gap:8px;margin:6px 0 2px}
+.nudge{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:22px;font-weight:700;cursor:pointer;line-height:1}
+.nudge:hover{background:var(--line)}.nudge:active{transform:scale(.94)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:var(--soft)}
+input[type=range]::-moz-range-track{height:14px;border-radius:7px;background:var(--soft)}
+#fulcrum::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--effort) 0 var(--p),var(--load) var(--p) 100%)}
+#fulcrum::-moz-range-track{background:linear-gradient(90deg,var(--effort) 0 var(--p),var(--load) var(--p) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;margin-top:-10px;background:var(--card);border:4px solid var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--card);border:4px solid var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#fulcrum::-webkit-slider-thumb{border-color:var(--accent)}
+#fulcrum::-moz-range-thumb{border-color:var(--accent)}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:0 52px 0 52px}
+.hint{color:var(--muted);font-size:14px;margin:8px 0 0}
+.launch{width:100%;margin-top:14px;min-height:60px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font-size:22px;font-weight:750;cursor:pointer;letter-spacing:.01em;transition:transform .12s ease,background .12s}
+.launch:hover{background:var(--accent-hover)}
+.launch:active{transform:scale(.97)}
+.launch:disabled{opacity:.55;cursor:default;transform:none}
+.field{margin:0 0 14px;border:0;padding:0;min-width:0}
+.field:last-child{margin-bottom:0}
+.field legend,.field .lab{font-weight:700;font-size:15px;padding:0;margin-bottom:6px;display:flex;justify-content:space-between;width:100%}
+.field .lab output{color:var(--ink);font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:650;cursor:pointer;font-size:17px;user-select:none}
+.seg label:hover{background:var(--line)}
+.seg input:checked+label{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.seg input:focus-visible+label{outline:3px solid var(--focus);outline-offset:2px}
+/* readouts */
+.reads{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;background:none;border:0;box-shadow:none}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0;box-shadow:var(--shadow)}
+.tile .k{font-size:13px;color:var(--muted);font-weight:600}
+.tile .v{font-size:30px;font-weight:750;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.tile .v small{font-size:15px;font-weight:600;color:var(--muted);margin-left:2px}
+.tile .s{font-size:13px;color:var(--muted);margin-top:2px;min-height:2.5em}
+.tile.key .v{color:var(--accent)}
+.tile.dim .v{opacity:.55}
+/* target */
+.switch{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;background:none;border:0;padding:0;text-align:left;cursor:pointer;font-weight:700;font-size:16px}
+.sw{flex:none;width:52px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s cubic-bezier(.3,.7,.3,1)}
+.switch[aria-checked=true] .sw{background:var(--accent)}
+.switch[aria-checked=true] .sw::after{transform:translateX(22px)}
+.tmsg{min-height:2.9em;margin:8px 0 0;font-size:15px}
+.tmsg.hit{color:var(--good);font-weight:700}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:650;cursor:pointer;font-size:15px}
+.btn:hover{background:var(--line)}
+.btn:active{transform:scale(.97)}
+.btn[hidden]{display:none}
+/* table */
+.below{display:grid;gap:16px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:9px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-size:12.5px;color:var(--muted);font-weight:650;background:var(--soft);position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td.d{font-weight:750}
+tbody tr:first-child td{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.empty{padding:18px;text-align:center;color:var(--muted);font-size:15px}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"";width:8px;height:8px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);margin-right:12px;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details ol{margin:4px 0 12px;padding-left:22px}
+details li{margin-bottom:8px}
+.note{color:var(--muted);font-size:14.5px;margin:0}
+footer{margin-top:18px;color:var(--muted);font-size:13.5px;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:639px){
+  table{font-size:13.5px}
+  th,td{padding:8px 4px}
+  th{white-space:normal;font-size:12px;line-height:1.15;vertical-align:bottom}
+}
+@media (min-width:640px){
+  .reads{grid-template-columns:repeat(4,1fr)}
+  th,td{padding:10px 12px}
+}
+@media (min-width:1024px){
+  .wrap{padding:16px 24px 28px}
+  h1{font-size:32px}
+  .main{grid-template-columns:minmax(0,1fr) 400px;align-items:start}
+  .left,.right{display:flex;flex-direction:column;gap:16px;min-width:0}
+  #build canvas{height:min(46vh,440px)}
+  #range canvas{height:min(24vh,230px)}
+  .reads{display:grid}
+  .below{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Catapult Lab</h1>
+    <p class="tag">Slide the fulcrum, launch the ball, and find the spot that sends it farthest.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <section class="card" id="build" aria-label="Your catapult, side view">
+        <canvas id="cvBuild" role="img" aria-label="Side view of the catapult"></canvas>
+      </section>
+      <section class="card" id="range" aria-label="Flight and distance">
+        <canvas id="cvRange" role="img" aria-label="Ball flight over a ground ruler from 0 to 8 meters"></canvas>
+      </section>
+      <section class="reads" aria-label="Readouts" aria-live="polite">
+        <div class="tile"><div class="k">Mechanical advantage</div><div class="v" id="ma">0.50</div><div class="s" id="maNote"></div></div>
+        <div class="tile"><div class="k">Speed multiplier</div><div class="v" id="sm">2.0<small>&times;</small></div><div class="s">How much faster the ball end moves than the band end.</div></div>
+        <div class="tile dim" id="tSpeed"><div class="k">Launch speed</div><div class="v" id="vv">&mdash;</div><div class="s" id="vNote">Launch to measure it.</div></div>
+        <div class="tile key dim" id="tDist"><div class="k">Distance</div><div class="v" id="dd">&mdash;</div><div class="s" id="dNote">Measured from the fulcrum.</div></div>
+      </section>
+    </div>
+
+    <div class="right">
+      <section class="card pad hero" aria-label="Fulcrum position">
+        <h2>Fulcrum position</h2>
+        <p class="arms"><span class="e" id="effortTxt">Effort arm 10 cm</span><span class="l" id="loadTxt">Load arm 20 cm</span></p>
+        <div class="sliderrow">
+          <button class="nudge" id="fMinus" aria-label="Move fulcrum toward the band end">&minus;</button>
+          <input type="range" id="fulcrum" min="10" max="90" step="1" value="33" aria-label="Fulcrum position, as a percent of the arm from the band end">
+          <button class="nudge" id="fPlus" aria-label="Move fulcrum toward the ball end">+</button>
+        </div>
+        <div class="ends"><span>toward the band</span><span>toward the ball</span></div>
+        <p class="hint">The fulcrum is the pivot the arm rests on. The effort arm is the band side; the load arm holds the ball.</p>
+        <button class="launch" id="launch">Launch</button>
+      </section>
+
+      <section class="card pad opts" aria-label="Other settings">
+        <fieldset class="field"><legend>Arm length</legend>
+          <div class="seg" id="segL">
+            <input type="radio" name="L" id="L20" value="20"><label for="L20">20 cm</label>
+            <input type="radio" name="L" id="L30" value="30" checked><label for="L30">30 cm</label>
+            <input type="radio" name="L" id="L40" value="40"><label for="L40">40 cm</label>
+          </div>
+        </fieldset>
+        <fieldset class="field"><legend>Rubber bands</legend>
+          <div class="seg" id="segB">
+            <input type="radio" name="B" id="B1" value="1"><label for="B1">1</label>
+            <input type="radio" name="B" id="B2" value="2" checked><label for="B2">2</label>
+            <input type="radio" name="B" id="B3" value="3"><label for="B3">3</label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label class="lab" for="angle"><span>Launch angle</span><output id="angOut">45&deg;</output></label>
+          <input type="range" id="angle" min="30" max="70" step="5" value="45">
+          <p class="hint" style="margin-top:0">Where the stop catches the arm. The ball flies off at this angle.</p>
+        </div>
+      </section>
+
+      <section class="card pad targetcard" aria-label="Target challenge">
+        <button class="switch" id="tSwitch" role="switch" aria-checked="false"><span class="sw"></span>Target challenge</button>
+        <p class="tmsg" id="tMsg" aria-live="polite">Turn on to get a target to hit.</p>
+        <button class="btn" id="newT" hidden>New target</button>
+      </section>
+    </div>
+  </div>
+
+  <div class="below">
+    <section class="card pad" aria-label="Trials">
+      <div class="row" style="flex-wrap:wrap;margin-bottom:10px">
+        <h2 style="margin:0">Trials</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn" id="copy">Copy table</button>
+          <button class="btn" id="clear">Clear</button>
+        </div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th scope="col">#</th><th scope="col" title="Arm length">Arm cm</th><th scope="col" title="Effort arm (band side)">Effort cm</th><th scope="col" title="Load arm (ball side)">Load cm</th><th scope="col" title="Mechanical advantage = effort arm / load arm">MA</th><th scope="col">Bands</th><th scope="col">Angle</th><th scope="col">Distance</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="empty">No launches yet. Press Launch and your first trial shows up here.</div>
+      </div>
+    </section>
+
+    <section class="card pad" aria-label="Teacher notes">
+      <details>
+        <summary>Teacher notes</summary>
+        <ol>
+          <li>What happens to the distance as you move the fulcrum toward the ball? Is there a best spot? Why?</li>
+          <li>Mechanical advantage below 1 versus above 1: what do you gain and what do you lose?</li>
+          <li>Predict, then test: where should the fulcrum go to hit 4 m?</li>
+        </ol>
+        <p class="note">About the model: it is simplified. There is no air drag and the rubber band energy is idealized, so real catapults will differ, but the trend matches. The best fulcrum spot comes from two things pulling against each other: a longer effort arm stretches the band more, while a longer load arm makes the ball end move faster.</p>
+      </details>
+    </section>
+  </div>
+  <footer>Built by Will Hammond, Crane &rsquo;20</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- physics ---------- */
+var G=9.8, BALL=0.046, ETA=0.6, TH0=0.70, K_BAND=360, BAND_MULT=[0,0.6,1,1.35]; /* N/m for 2 bands; extra bands add less (they stretch less, rest on each other) */
+function sim(Lcm,fPct,bands,angDeg){
+  var L=Lcm/100, a=L*fPct/100, b=L-a, M=0.03*L/0.30;
+  var I=M*(a*a*a+b*b*b)/(3*L);
+  var E=0.5*(K_BAND*BAND_MULT[bands])*Math.pow(a*TH0,2);
+  var v=b*Math.sqrt(2*ETA*E/(I+BALL*b*b));
+  var p=angDeg*Math.PI/180, h0=0.08+b*Math.sin(p), x0=b*Math.cos(p);
+  var vx=v*Math.cos(p), vy=v*Math.sin(p);
+  var tf=(vy+Math.sqrt(vy*vy+2*G*h0))/G;
+  return {a:a,b:b,v:v,vx:vx,vy:vy,h0:h0,x0:x0,tf:tf,d:x0+vx*tf,ma:a/b,sm:b/a,apex:h0+vy*vy/(2*G)};
+}
+window.CatapultLab={sim:sim};
+
+/* ---------- state ---------- */
+var S={L:30,f:33,bands:2,ang:45,shots:[],n:0,target:{on:false,d:4},last:null,busy:false};
+var anim={phi:-TH0,cup:true,tween:null,flight:null,confetti:[],flash:null,raf:0};
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)");
+function reduced(){return reduce&&reduce.matches}
+var $=function(i){return document.getElementById(i)};
+function fmt(x,d){return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d)}
+function trim(x){return String(Math.round(x*10)/10)}
+function cur(){return sim(S.L,S.f,S.bands,S.ang)}
+
+/* ---------- canvases ---------- */
+var cvB=$("cvBuild"), cvR=$("cvRange"), cb=cvB.getContext("2d"), cr=cvR.getContext("2d");
+var size={b:{w:300,h:200},r:{w:300,h:150}};
+function fit(cv,ctx,k){
+  var r=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  var w=Math.max(100,Math.round(r.width)), h=Math.max(80,Math.round(r.height));
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  size[k]={w:w,h:h};
+}
+function resize(){fit(cvB,cb,"b");fit(cvR,cr,"r");kick()}
+if(window.ResizeObserver){var ro=new ResizeObserver(resize);ro.observe(cvB);ro.observe(cvR)}
+window.addEventListener("resize",resize);
+var mql=matchMedia&&matchMedia("(prefers-color-scheme: dark)");
+if(mql&&mql.addEventListener)mql.addEventListener("change",function(){kick()});
+
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function pill(ctx,text,x,y,color,fs,cw){
+  ctx.font="700 "+fs+"px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+  var w=ctx.measureText(text).width+14,h=fs+9;
+  var rx=Math.max(4,Math.min(cw-w-4,x-w/2)), ry=y-h/2;
+  ctx.fillStyle=css("--card");ctx.globalAlpha=.94;rr(ctx,rx,ry,w,h,h/2);ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle=color;ctx.lineWidth=1.5;rr(ctx,rx,ry,w,h,h/2);ctx.stroke();
+  ctx.fillStyle=color;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,rx+w/2,y+.5);
+}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+
+/* ---------- builder drawing ---------- */
+function drawBuild(){
+  var ctx=cb,w=size.b.w,h=size.b.h,m=cur(),L=S.L;
+  var fs=Math.max(12,Math.min(16,w/48));
+  ctx.clearRect(0,0,w,h);
+  var a=m.a*100,b=m.b*100,angR=S.ang*Math.PI/180;
+  var gb=26, gy=h-gb;
+  var Hp=Math.max(8,b*Math.sin(TH0)+2.5,a*Math.sin(angR)+2);
+  var need=Math.max(Hp+b*Math.sin(angR),Hp+a*Math.sin(TH0))+4;
+  var sT=Math.min(0.8*w/L, 0.88*gy/need);
+  if(!anim.s||reduced())anim.s=sT;else{anim.s+=(sT-anim.s)*0.25;if(Math.abs(sT-anim.s)>0.02)kick();else anim.s=sT}
+  var s=anim.s;
+  var px=w/2-(b-a)/2*s, py=gy-Hp*s;
+  var phi=anim.phi, ux=Math.cos(phi), uy=-Math.sin(phi);
+  var nx=-Math.sin(phi), ny=-Math.cos(phi);
+  var ink=css("--ink"),muted=css("--muted"),eC=css("--effort"),lC=css("--load"),eI=css("--effort-ink"),lI=css("--load-ink");
+  /* ground */
+  ctx.fillStyle=css("--ground");ctx.fillRect(0,gy,w,gb);
+  ctx.fillStyle=css("--line");ctx.fillRect(0,gy,w,2);
+  /* stop line */
+  var stopX=px+Math.cos(angR)*b*s, stopY=py-Math.sin(angR)*b*s;
+  ctx.save();ctx.setLineDash([5,6]);ctx.strokeStyle=muted;ctx.globalAlpha=.7;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(stopX,stopY);ctx.stroke();ctx.restore();
+  ctx.fillStyle=muted;ctx.beginPath();ctx.arc(stopX,stopY,4,0,7);ctx.fill();
+  /* tower */
+  var bw=Math.max(5,Hp*0.6)*s;
+  ctx.fillStyle=muted;ctx.beginPath();ctx.moveTo(px,py+2);ctx.lineTo(px-bw/2,gy);ctx.lineTo(px+bw/2,gy);ctx.closePath();ctx.fill();
+  ctx.fillStyle=muted;ctx.font="600 "+fs+"px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("fulcrum",px,gy+gb/2+1);
+  /* band */
+  var thick=Math.max(7,Math.min(16,s*1.6));
+  var Ex=px-ux*a*s, Ey=py-uy*a*s;
+  var Cx=px-Math.cos(TH0)*a*s, ax=Cx-6;
+  ctx.strokeStyle=css("--band");ctx.lineCap="round";ctx.lineWidth=2.6;
+  for(var i=0;i<S.bands;i++){
+    var off=(i-(S.bands-1)/2)*5;
+    ctx.beginPath();ctx.moveTo(ax+off,gy);ctx.lineTo(Ex+off*.4,Ey);ctx.stroke();
+  }
+  ctx.fillStyle=css("--band");ctx.beginPath();ctx.arc(ax,gy,4,0,7);ctx.fill();
+  /* arm */
+  var Lx=px+ux*b*s, Ly=py+uy*b*s;
+  ctx.lineWidth=thick;ctx.lineCap="round";
+  ctx.strokeStyle=eC;ctx.beginPath();ctx.moveTo(Ex,Ey);ctx.lineTo(px,py);ctx.stroke();
+  ctx.strokeStyle=lC;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(Lx,Ly);ctx.stroke();
+  ctx.fillStyle=css("--card");ctx.strokeStyle=ink;ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(px,py,Math.max(5,thick*.42),0,7);ctx.fill();ctx.stroke();
+  /* cup + ball */
+  var r=Math.max(5,Math.min(15,1.9*s));
+  var Bx=Lx-ux*r*.2+nx*(thick/2+r*.65), By=Ly-uy*r*.2+ny*(thick/2+r*.65);
+  ctx.save();ctx.translate(Bx,By);ctx.rotate(-phi);
+  ctx.strokeStyle=lI;ctx.lineWidth=3;ctx.lineCap="round";
+  ctx.beginPath();ctx.arc(0,0,r+3.5,0.12*Math.PI,0.88*Math.PI);ctx.stroke();ctx.restore();
+  if(anim.cup){
+    ctx.fillStyle="#fff";ctx.strokeStyle="rgba(15,27,45,.55)";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(Bx,By,r,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle="rgba(15,27,45,.22)";
+    [[-.35,-.3],[.25,-.4],[0,.15],[-.4,.4],[.45,.3]].forEach(function(d){ctx.beginPath();ctx.arc(Bx+d[0]*r,By+d[1]*r,Math.max(1,r*.11),0,7);ctx.fill()});
+  }
+  /* labels */
+  var emx=(Ex+px)/2+nx*(thick/2+fs*1.1), emy=(Ey+py)/2+ny*(thick/2+fs*1.1);
+  var lmx=(Lx+px)/2+nx*(thick/2+fs*1.1), lmy=(Ly+py)/2+ny*(thick/2+fs*1.1);
+  pill(ctx,"Effort arm "+trim(a)+" cm",emx,Math.max(fs,emy),eI,fs,w);
+  pill(ctx,"Load arm "+trim(b)+" cm",lmx,Math.max(fs,lmy),lI,fs,w);
+  /* stop label */
+  ctx.fillStyle=muted;ctx.font="600 "+fs+"px system-ui,sans-serif";ctx.textAlign=stopX>w-90?"right":"left";ctx.textBaseline="middle";
+  ctx.fillText("stop "+S.ang+"°",stopX+(stopX>w-90?-9:9),Math.max(fs,stopY));
+}
+
+/* ---------- range drawing ---------- */
+function visibleShots(){
+  var arr=S.shots.slice(-6); if(anim.flight&&arr.indexOf(anim.flight.shot)<0)arr.push(anim.flight.shot); return arr;
+}
+function rangeScale(){
+  var w=size.r.w,h=size.r.h,sh=visibleShots();
+  var needR=8,needH=1.6;
+  sh.forEach(function(k){needR=Math.max(needR,k.m.d+0.7);needH=Math.max(needH,k.m.apex+0.35)});
+  if(S.target.on)needR=Math.max(needR,S.target.d+0.8);
+  var padL=18,padR=14,gb=26,top=14;
+  var ppm=Math.min((w-padL-padR)/needR,(h-gb-top)/needH);
+  return {ppm:ppm,padL:padL,gy:h-gb,gb:gb,R:(w-padL-padR)/ppm};
+}
+function drawRange(now){
+  var ctx=cr,w=size.r.w,h=size.r.h,sc=rangeScale(),ppm=sc.ppm,gy=sc.gy,x0=sc.padL;
+  var fs=Math.max(12,Math.min(15,w/52));
+  var ink=css("--ink"),muted=css("--muted"),acc=css("--accent");
+  ctx.clearRect(0,0,w,h);
+  /* ground ruler */
+  var maxM=Math.floor(sc.R+0.6);
+  for(var m=0;m<maxM;m++){
+    ctx.fillStyle=m%2?css("--ground-alt"):css("--ground");
+    ctx.fillRect(x0+m*ppm,gy,ppm+0.5,sc.gb);
+  }
+  ctx.fillStyle=css("--line");ctx.fillRect(0,gy,w,2);
+  ctx.fillStyle=muted;ctx.font="600 "+fs+"px system-ui,sans-serif";ctx.textBaseline="middle";ctx.textAlign="center";
+  var step=ppm>=44?1:ppm>=22?2:5;
+  for(var t=0;t<=maxM;t+=step){
+    var tx=x0+t*ppm; if(tx>w-8)break;
+    ctx.fillRect(tx-1,gy,2,6);
+    ctx.fillText(t+(t===0?" m":""),Math.max(tx,10),gy+sc.gb/2+3);
+  }
+  /* mini catapult at origin */
+  ctx.fillStyle=ink;ctx.beginPath();ctx.moveTo(x0,gy-14);ctx.lineTo(x0-6,gy);ctx.lineTo(x0+6,gy);ctx.fill();
+  /* target */
+  if(S.target.on){
+    var tx0=x0+(S.target.d-0.25)*ppm,tw=0.5*ppm;
+    ctx.fillStyle=css("--good-soft");ctx.fillRect(tx0,gy-10,tw,10);
+    ctx.fillStyle=css("--good");ctx.fillRect(tx0,gy-2,tw,3);
+    var fx=x0+S.target.d*ppm;
+    ctx.strokeStyle=css("--good");ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(fx,gy);ctx.lineTo(fx,gy-34);ctx.stroke();
+    ctx.fillStyle=css("--good");ctx.beginPath();ctx.moveTo(fx,gy-34);ctx.lineTo(fx+17,gy-28);ctx.lineTo(fx,gy-22);ctx.fill();
+    ctx.font="700 "+fs+"px system-ui,sans-serif";ctx.textAlign="center";ctx.fillStyle=css("--good");
+    ctx.fillText(fmt(S.target.d,1)+" m",Math.min(w-24,fx),gy-44);
+  }
+  function path(k,upto){
+    ctx.beginPath();var n=60,tmax=k.m.tf*upto;
+    for(var i=0;i<=n;i++){var tt=tmax*i/n;
+      var X=x0+(k.m.x0+k.m.vx*tt)*ppm,Y=gy-(k.m.h0+k.m.vy*tt-0.5*G*tt*tt)*ppm;
+      if(i===0)ctx.moveTo(X,Y);else ctx.lineTo(X,Y);}
+  }
+  var sh=S.shots.slice(-6), curShot=anim.flight?anim.flight.shot:(sh.length?sh[sh.length-1]:null);
+  /* ghosts */
+  ctx.lineCap="round";
+  var placed=[];
+  if(sh.length>1||(anim.flight&&sh.length)){ctx.fillStyle=muted;ctx.font="600 "+(fs-1)+"px system-ui,sans-serif";ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText("Dashed lines: earlier shots, labeled by effort arm",8,6)}
+  sh.forEach(function(k){
+    if(k===curShot)return;
+    ctx.strokeStyle=ink;ctx.globalAlpha=.28;ctx.lineWidth=2;ctx.setLineDash([5,5]);path(k,1);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    var ax=x0+(k.m.x0+k.m.vx*k.m.vy/G)*ppm, ay=gy-k.m.apex*ppm;
+    ctx.fillStyle=muted;ctx.font="600 "+(fs-1)+"px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="bottom";
+    var lab=trim(k.m.a*100)+" cm",lx2=Math.max(26,Math.min(w-26,ax)),ly=Math.max(fs*2+6,ay-5);
+    for(var q=0;q<8&&placed.some(function(o){return Math.abs(o[0]-lx2)<46&&Math.abs(o[1]-ly)<fs+1});q++)ly-=fs+2;
+    placed.push([lx2,ly]);ctx.fillText(lab,lx2,ly);
+  });
+  /* current arc */
+  if(curShot){
+    var up=1,ball=null;
+    if(anim.flight){up=anim.flight.p;}
+    ctx.strokeStyle=acc;ctx.lineWidth=3.5;path(curShot,up);ctx.stroke();
+    if(anim.flight){
+      var tt=curShot.m.tf*up;
+      ball={x:x0+(curShot.m.x0+curShot.m.vx*tt)*ppm,y:gy-(curShot.m.h0+curShot.m.vy*tt-0.5*G*tt*tt)*ppm};
+      ctx.fillStyle="#fff";ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.arc(ball.x,ball.y,7,0,7);ctx.fill();ctx.stroke();
+    }else{
+      var lx=x0+curShot.m.d*ppm;
+      ctx.fillStyle=acc;ctx.beginPath();ctx.arc(lx,gy,6,0,7);ctx.fill();
+      ctx.strokeStyle=acc;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(lx,gy);ctx.lineTo(lx,gy-20);ctx.stroke();
+      pill(ctx,fmt(curShot.m.d,2)+" m",lx,gy-34-((S.target.on&&Math.abs(lx-(x0+S.target.d*ppm))<52)?34:0),acc,fs+1,w);
+    }
+  }
+  /* confetti */
+  var cf=anim.confetti;
+  for(var i=cf.length-1;i>=0;i--){
+    var c=cf[i],age=(now-c.t0)/1000;
+    if(age>1.4){cf.splice(i,1);continue}
+    var X=c.x+c.vx*age,Y=c.y+c.vy*age+420*age*age;
+    ctx.globalAlpha=Math.max(0,1-age/1.4);ctx.fillStyle=c.c;ctx.save();ctx.translate(X,Y);ctx.rotate(c.r+age*c.w);ctx.fillRect(-4,-2,8,4);ctx.restore();
+  }
+  ctx.globalAlpha=1;
+  if(anim.flash&&now-anim.flash.t0<1600){
+    ctx.font="800 "+(fs+10)+"px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillStyle=css("--good");ctx.fillText(anim.flash.text,w/2,h*0.3);
+  }
+}
+
+/* ---------- loop ---------- */
+function easeIn(t){return t*t}
+function easeOut(t){return 1-Math.pow(1-t,3)}
+function frame(now){
+  anim.raf=0;
+  var busy=false;
+  if(anim.tween){var T=anim.tween,p=Math.min(1,(now-T.t0)/T.ms);anim.phi=T.from+(T.to-T.from)*T.ease(p);
+    if(p>=1){var d=T.done;anim.tween=null;if(d)d(now)}else busy=true}
+  if(anim.flight){var F=anim.flight;F.p=Math.min(1,(now-F.t0)/F.dur);
+    if(F.p>=1){land(now)}else busy=true}
+  if(anim.confetti.length||(anim.flash&&now-anim.flash.t0<1600))busy=true;
+  drawBuild();drawRange(now);
+  if(busy||anim.tween||anim.flight)kick();
+}
+function kick(){if(!anim.raf)anim.raf=requestAnimationFrame(frame)}
+function tween(to,ms,ease,done){
+  if(reduced()||ms<=0){anim.phi=to;anim.tween=null;if(done)done(performance.now());kick();return}
+  anim.tween={from:anim.phi,to:to,t0:performance.now(),ms:ms,ease:ease,done:done};kick();
+}
+
+/* ---------- launching ---------- */
+function launch(){
+  if(S.busy)return;
+  S.busy=true;$("launch").disabled=true;
+  var m=cur();
+  var shot={m:m,L:S.L,bands:S.bands,ang:S.ang,f:S.f};
+  S.pending=shot;
+  $("vv").innerHTML=fmt(m.v,1)+"<small>m/s</small>";
+  $("tSpeed").classList.remove("dim");$("vNote").textContent="At the moment the ball leaves the cup.";
+  $("dd").innerHTML="&hellip;";$("tDist").classList.add("dim");$("dNote").textContent="Ball is in the air.";
+  if(reduced()){anim.phi=S.ang*Math.PI/180;anim.cup=false;S.shots.push(shot);record(shot,performance.now());recock();return}
+  tween(S.ang*Math.PI/180,300,easeIn,function(now){
+    anim.cup=false;
+    anim.flight={shot:shot,t0:now,dur:Math.max(900,Math.min(2200,m.tf*1500)),p:0};
+  });
+}
+function land(now){
+  var shot=anim.flight.shot;anim.flight=null;
+  S.shots.push(shot);
+  record(shot,now);
+  setTimeout(recock,reduced()?0:450);
+}
+function recock(){
+  tween(-TH0,reduced()?0:350,easeOut,function(){anim.cup=true;S.busy=false;$("launch").disabled=false;kick()});
+}
+function record(shot,now){
+  var m=shot.m;S.n++;shot.n=S.n;
+  $("dd").innerHTML=fmt(m.d,2)+"<small>m</small>";$("tDist").classList.remove("dim");
+  $("dNote").textContent=Math.round(m.d*100)+" cm from the fulcrum";
+  addRow(shot);
+  if(S.target.on){
+    var miss=m.d-S.target.d,tm=$("tMsg");
+    if(Math.abs(miss)<=0.25){
+      tm.className="tmsg hit";tm.textContent="Hit! "+fmt(m.d,2)+" m, only "+Math.round(Math.abs(miss)*100)+" cm off the target.";
+      celebrate(now);
+    }else{
+      tm.className="tmsg";
+      tm.textContent=(miss<0?"Short":"Long")+" by "+Math.round(Math.abs(miss)*100)+" cm. Change the fulcrum and try again.";
+    }
+  }
+  kick();
+}
+function celebrate(now){
+  if(reduced())return;
+  var sc=rangeScale(),fx=sc.padL+S.target.d*sc.ppm,cols=[css("--accent"),css("--load"),css("--effort"),css("--good")];
+  for(var i=0;i<46;i++){var ang=-Math.PI/2+(Math.random()-.5)*2.2,sp=140+Math.random()*260;
+    anim.confetti.push({x:fx,y:sc.gy-20,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,r:Math.random()*6,w:(Math.random()-.5)*14,c:cols[i%4],t0:now});}
+  anim.flash={t0:now,text:"Bullseye!"};
+}
+
+/* ---------- table ---------- */
+function addRow(k){
+  var tr=document.createElement("tr");
+  var cells=[k.n,k.L,trim(k.m.a*100),trim(k.m.b*100),fmt(k.m.ma,2),k.bands,k.ang+"°",fmt(k.m.d,2)+" m"];
+  cells.forEach(function(c,i){var td=document.createElement(i===0?"th":"td");td.scope=i===0?"row":null;td.textContent=c;if(i===7)td.className="d";if(i===0){td.style.background="none";td.style.color=css("--muted");td.style.position="static"}tr.appendChild(td)});
+  var tb=$("rows");tb.insertBefore(tr,tb.firstChild);
+  $("empty").hidden=true;
+}
+$("clear").onclick=function(){
+  S.shots=[];S.n=0;$("rows").innerHTML="";$("empty").hidden=false;
+  $("dd").innerHTML="&mdash;";$("vv").innerHTML="&mdash;";$("tDist").classList.add("dim");$("tSpeed").classList.add("dim");
+  $("dNote").textContent="Measured from the fulcrum.";$("vNote").textContent="Launch to measure it.";
+  anim.flash=null;kick();
+};
+$("copy").onclick=function(){
+  var head=["Trial","Arm length (cm)","Effort arm (cm)","Load arm (cm)","Mechanical advantage","Bands","Launch angle (deg)","Distance (m)"];
+  var lines=[head.join("\t")];
+  S.shots.forEach(function(k){lines.push([k.n,k.L,trim(k.m.a*100),trim(k.m.b*100),fmt(k.m.ma,2),k.bands,k.ang,fmt(k.m.d,2)].join("\t"))});
+  var text=lines.join("\n"),btn=$("copy");
+  function done(ok){btn.textContent=ok?"Copied!":"Copy failed";setTimeout(function(){btn.textContent="Copy table"},1800)}
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;ta.style.cssText="position:fixed;opacity:0;top:0";document.body.appendChild(ta);ta.select();
+    var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(ta);done(ok);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true)},fallback)}else fallback();
+};
+
+/* ---------- controls ---------- */
+function syncUI(){
+  var m=cur(),a=m.a*100,b=m.b*100;
+  $("effortTxt").textContent="Effort arm "+trim(a)+" cm";
+  $("loadTxt").textContent="Load arm "+trim(b)+" cm";
+  $("fulcrum").style.setProperty("--p",((S.f-10)/80*100)+"%");
+  $("angOut").textContent=S.ang+"°";
+  $("ma").textContent=fmt(m.ma,2);
+  $("sm").innerHTML=fmt(m.sm,1)+"<small>&times;</small>";
+  $("maNote").textContent=m.ma<0.95?"Below 1: you push harder, the ball end moves faster.":m.ma>1.05?"Above 1: the push is easier, but the ball end moves slower.":"About 1: the push and the ball end move about the same.";
+  $("fMinus").disabled=S.f<=10;$("fPlus").disabled=S.f>=90;
+  kick();
+}
+$("fulcrum").addEventListener("input",function(e){S.f=+e.target.value;syncUI()});
+$("fMinus").onclick=function(){S.f=Math.max(10,S.f-1);$("fulcrum").value=S.f;syncUI()};
+$("fPlus").onclick=function(){S.f=Math.min(90,S.f+1);$("fulcrum").value=S.f;syncUI()};
+$("angle").addEventListener("input",function(e){S.ang=+e.target.value;syncUI()});
+document.querySelectorAll('input[name=L]').forEach(function(r){r.addEventListener("change",function(){S.L=+r.value;syncUI()})});
+document.querySelectorAll('input[name=B]').forEach(function(r){r.addEventListener("change",function(){S.bands=+r.value;syncUI()})});
+$("launch").onclick=launch;
+
+function newTarget(){
+  S.target.d=Math.round((2+Math.random()*4)*10)/10;
+  var tm=$("tMsg");tm.className="tmsg";
+  tm.textContent="Target: "+fmt(S.target.d,1)+" m. Land within 25 cm of the flag.";kick();
+}
+$("tSwitch").onclick=function(){
+  S.target.on=!S.target.on;$("tSwitch").setAttribute("aria-checked",S.target.on);
+  $("newT").hidden=!S.target.on;
+  if(S.target.on)newTarget();else{$("tMsg").className="tmsg";$("tMsg").textContent="Turn on to get a target to hit."}
+  kick();
+};
+$("newT").onclick=newTarget;
+
+syncUI();resize();
+})();
+</script>
+</body>
+</html>
