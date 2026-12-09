@@ -64,6 +64,23 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
 input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--card);border:4px solid var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.25)}
 #fulcrum::-webkit-slider-thumb{border-color:var(--accent)}
 #fulcrum::-moz-range-thumb{border-color:var(--accent)}
+.launchrow{display:flex;gap:10px;align-items:flex-end;margin-top:14px}
+.launchrow .launch{margin-top:0;width:auto;flex:1;min-width:0}
+.guess{flex:0 0 120px}
+.guess label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.guess input,.mine input{width:100%;height:60px;border-radius:14px;border:1px solid var(--line);background:var(--soft);padding:0 10px;font-size:20px;font-weight:700;text-align:center;-moz-appearance:textfield;appearance:textfield}
+.guess input::placeholder{font-size:15px;font-weight:500;color:var(--muted)}
+.mine{margin:-4px 0 14px}
+.mine label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.mine input{height:48px;max-width:160px}
+.mine[hidden]{display:none}
+.mine .hint{margin-top:4px}
+.mine .hint.err{color:var(--accent);font-weight:600}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 6px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend svg{flex:none}
+#graph canvas{height:clamp(230px,56vw,340px);background:var(--stage);border:1px solid var(--line)}
 .ends{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:0 52px 0 52px}
 .hint{color:var(--muted);font-size:14px;margin:8px 0 0}
 .launch{width:100%;margin-top:14px;min-height:60px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font-size:22px;font-weight:750;cursor:pointer;letter-spacing:.01em;transition:transform .12s ease,background .12s}
@@ -121,11 +138,14 @@ details li{margin-bottom:8px}
 footer{margin-top:18px;color:var(--muted);font-size:13.5px;text-align:center}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:639px){
-  table{font-size:13.5px}
-  th,td{padding:8px 4px}
+  th:nth-child(n+4):nth-child(-n+6),td:nth-child(n+4):nth-child(-n+6){display:none}
+  table{font-size:13px}
+  th,td{padding:8px 1px}
+  td,th{font-size:12.5px}
   th{white-space:normal;font-size:12px;line-height:1.15;vertical-align:bottom}
 }
 @media (min-width:640px){
+  .phoneonly{display:none}
   .reads{grid-template-columns:repeat(4,1fr)}
   th,td{padding:10px 12px}
 }
@@ -179,7 +199,10 @@ footer{margin-top:18px;color:var(--muted);font-size:13.5px;text-align:center}
         </div>
         <div class="ends"><span>toward the band</span><span>toward the ball</span></div>
         <p class="hint">The fulcrum is the pivot the arm rests on. The effort arm is the band side; the load arm holds the ball.</p>
-        <button class="launch" id="launch">Launch</button>
+        <div class="launchrow">
+          <div class="guess"><label for="guess">Your guess (m)</label><input type="number" id="guess" inputmode="decimal" min="0" step="any" placeholder="optional" autocomplete="off"></div>
+          <button class="launch" id="launch">Launch</button>
+        </div>
       </section>
 
       <section class="card pad opts" aria-label="Other settings">
@@ -188,6 +211,12 @@ footer{margin-top:18px;color:var(--muted);font-size:13.5px;text-align:center}
             <input type="radio" name="L" id="L20" value="20"><label for="L20">20 cm</label>
             <input type="radio" name="L" id="L30" value="30" checked><label for="L30">30 cm</label>
             <input type="radio" name="L" id="L40" value="40"><label for="L40">40 cm</label>
+            <input type="radio" name="L" id="Lm" value="mine"><label for="Lm">Mine</label>
+          </div>
+          <div class="mine" id="mineBox" hidden style="margin-top:10px">
+            <label for="mineL">Length of my real arm (cm)</label>
+            <input type="number" id="mineL" inputmode="decimal" min="10" max="100" step="any" value="30">
+            <p class="hint" id="mineHint">Measure end to end, from 10 to 100 cm.</p>
           </div>
         </fieldset>
         <fieldset class="field"><legend>Rubber bands</legend>
@@ -221,15 +250,23 @@ footer{margin-top:18px;color:var(--muted);font-size:13.5px;text-align:center}
           <button class="btn" id="clear">Clear</button>
         </div>
       </div>
+      <p class="note phoneonly" style="margin:0 0 8px">Effort arm, load arm and MA are hidden on small screens. Copy table includes them.</p>
       <div class="tw">
         <table>
           <thead><tr>
-            <th scope="col">#</th><th scope="col" title="Arm length">Arm cm</th><th scope="col" title="Fulcrum position, percent from the band end">Fulcrum</th><th scope="col" title="Effort arm (band side)">Effort cm</th><th scope="col" title="Load arm (ball side)">Load cm</th><th scope="col" title="Mechanical advantage = effort arm / load arm">MA</th><th scope="col">Bands</th><th scope="col">Angle</th><th scope="col">Distance</th>
+            <th scope="col">#</th><th scope="col" title="Arm length">Arm cm</th><th scope="col" title="Fulcrum position, percent from the band end">Fulcrum</th><th scope="col" title="Effort arm (band side)">Effort cm</th><th scope="col" title="Load arm (ball side)">Load cm</th><th scope="col" title="Mechanical advantage = effort arm / load arm">MA</th><th scope="col">Bands</th><th scope="col">Angle</th><th scope="col">Distance</th><th scope="col" title="Your guess before launching">Guess</th><th scope="col" title="How far your guess was from the actual distance">Off by</th>
           </tr></thead>
           <tbody id="rows"></tbody>
         </table>
         <div class="empty" id="empty">No launches yet. Press Launch and your first trial shows up here.</div>
       </div>
+    </section>
+
+    <section class="card pad" id="graph" aria-label="Fulcrum versus distance graph">
+      <h2>Fulcrum vs distance</h2>
+      <canvas id="cvGraph" role="img" aria-label="Scatter graph of distance against fulcrum position. No launches yet."></canvas>
+      <div class="legend" id="legend" aria-label="Legend: one marker per setting combination"></div>
+      <p class="note">Each dot is a launch. Where is the highest point?</p>
     </section>
 
     <section class="card pad" aria-label="Teacher notes">
@@ -238,7 +275,7 @@ footer{margin-top:18px;color:var(--muted);font-size:13.5px;text-align:center}
         <ol>
           <li>What happens to the distance as you move the fulcrum toward the ball? Is there a best spot? Why?</li>
           <li>Mechanical advantage below 1 versus above 1: what do you gain and what do you lose?</li>
-          <li>Predict, then test: where should the fulcrum go to hit 4 m?</li>
+          <li>Predict, then test: where should the fulcrum go to hit 4 m? (Type your guess in the box next to Launch.)</li>
         </ol>
         <p class="note">About the model: it is simplified. There is no air drag and the rubber band energy is idealized, so real catapults will differ, but the trend matches. The best fulcrum spot comes from two things pulling against each other: a longer effort arm stretches the band more, while a longer load arm makes the ball end move faster.</p>
       </details>
@@ -265,7 +302,7 @@ function sim(Lcm,fPct,bands,angDeg){
 window.CatapultLab={sim:sim};
 
 /* ---------- state ---------- */
-var S={L:30,f:33,bands:2,ang:45,shots:[],n:0,target:{on:false,d:4},last:null,busy:false};
+var S={L:30,mine:30,isMine:false,combos:[],f:33,bands:2,ang:45,shots:[],n:0,target:{on:false,d:4},last:null,busy:false};
 var anim={phi:-TH0,cup:true,tween:null,flight:null,confetti:[],flash:null,raf:0};
 var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)");
 function reduced(){return reduce&&reduce.matches}
@@ -389,13 +426,14 @@ function drawRange(now){
   ctx.clearRect(0,0,w,h);
   /* ground ruler */
   var maxM=Math.floor(sc.R+0.6);
-  for(var m=0;m<maxM;m++){
-    ctx.fillStyle=m%2?css("--ground-alt"):css("--ground");
-    ctx.fillRect(x0+m*ppm,gy,ppm+0.5,sc.gb);
+  var steps=[1,2,5,10,20,50,100],step=100;
+  for(var si=0;si<steps.length;si++){if(steps[si]*ppm>=34){step=steps[si];break}}
+  for(var m=0;m<maxM;m+=step){
+    ctx.fillStyle=(m/step)%2?css("--ground-alt"):css("--ground");
+    ctx.fillRect(x0+m*ppm,gy,ppm*step+0.5,sc.gb);
   }
   ctx.fillStyle=css("--line");ctx.fillRect(0,gy,w,2);
   ctx.fillStyle=muted;ctx.font="600 "+fs+"px system-ui,sans-serif";ctx.textBaseline="middle";ctx.textAlign="center";
-  var step=ppm>=44?1:ppm>=22?2:5;
   for(var t=0;t<=maxM;t+=step){
     var tx=x0+t*ppm; if(tx>w-8)break;
     ctx.fillRect(tx-1,gy,2,6);
@@ -490,7 +528,9 @@ function launch(){
   if(S.busy)return;
   S.busy=true;$("launch").disabled=true;
   var m=cur();
-  var shot={m:m,L:S.L,bands:S.bands,ang:S.ang,f:S.f};
+  var g=parseFloat(String($("guess").value).replace(",","."));
+  var shot={m:m,L:S.L,bands:S.bands,ang:S.ang,f:S.f,guess:(isFinite(g)&&g>0)?Math.round(g*100)/100:null};
+  $("guess").value="";
   S.pending=shot;
   $("vv").innerHTML=fmt(m.v,1)+"<small>m/s</small>";
   $("tSpeed").classList.remove("dim");$("vNote").textContent="At the moment the ball leaves the cup.";
@@ -513,8 +553,10 @@ function recock(){
 function record(shot,now){
   var m=shot.m;S.n++;shot.n=S.n;
   $("dd").innerHTML=fmt(m.d,2)+"<small>m</small>";$("tDist").classList.remove("dim");
-  $("dNote").textContent=Math.round(m.d*100)+" cm from the fulcrum";
-  addRow(shot);
+  if(shot.guess!=null){shot.off=Math.abs(m.d-shot.guess);
+    $("dNote").textContent="Guess "+fmt(shot.guess,1)+" m \u2192 actual "+fmt(m.d,2)+" m (off by "+fmt(shot.off,2)+" m)"}
+  else $("dNote").textContent=Math.round(m.d*100)+" cm from the fulcrum";
+  addRow(shot);drawGraph();
   if(S.target.on){
     var miss=m.d-S.target.d,tm=$("tMsg");
     if(Math.abs(miss)<=0.25){
@@ -538,21 +580,21 @@ function celebrate(now){
 /* ---------- table ---------- */
 function addRow(k){
   var tr=document.createElement("tr");
-  var cells=[k.n,k.L,k.f+"%",trim(k.m.a*100),trim(k.m.b*100),fmt(k.m.ma,2),k.bands,k.ang+"°",fmt(k.m.d,2)+" m"];
+  var cells=[k.n,k.L,k.f+"%",trim(k.m.a*100),trim(k.m.b*100),fmt(k.m.ma,2),k.bands,k.ang+"°",fmt(k.m.d,2)+" m",k.guess!=null?String(k.guess)+" m":"",k.guess!=null?fmt(k.off,2)+" m":""];
   cells.forEach(function(c,i){var td=document.createElement(i===0?"th":"td");td.scope=i===0?"row":null;td.textContent=c;if(i===8)td.className="d";if(i===0){td.style.background="none";td.style.color=css("--muted");td.style.position="static"}tr.appendChild(td)});
   var tb=$("rows");tb.insertBefore(tr,tb.firstChild);
   $("empty").hidden=true;
 }
 $("clear").onclick=function(){
-  S.shots=[];S.n=0;$("rows").innerHTML="";$("empty").hidden=false;
+  S.shots=[];S.n=0;S.combos=[];$("rows").innerHTML="";drawGraph();$("empty").hidden=false;
   $("dd").innerHTML="&mdash;";$("vv").innerHTML="&mdash;";$("tDist").classList.add("dim");$("tSpeed").classList.add("dim");
   $("dNote").textContent="Measured from the fulcrum.";$("vNote").textContent="Launch to measure it.";
   anim.flash=null;kick();
 };
 $("copy").onclick=function(){
-  var head=["Trial","Arm length (cm)","Fulcrum (%)","Effort arm (cm)","Load arm (cm)","Mechanical advantage","Bands","Launch angle (deg)","Distance (m)"];
+  var head=["Trial","Arm length (cm)","Fulcrum (%)","Effort arm (cm)","Load arm (cm)","Mechanical advantage","Bands","Launch angle (deg)","Distance (m)","Guess (m)","Off by (m)"];
   var lines=[head.join("\t")];
-  S.shots.forEach(function(k){lines.push([k.n,k.L,k.f,trim(k.m.a*100),trim(k.m.b*100),fmt(k.m.ma,2),k.bands,k.ang,fmt(k.m.d,2)].join("\t"))});
+  S.shots.forEach(function(k){lines.push([k.n,k.L,k.f,trim(k.m.a*100),trim(k.m.b*100),fmt(k.m.ma,2),k.bands,k.ang,fmt(k.m.d,2),k.guess!=null?k.guess:"",k.guess!=null?fmt(k.off,2):""].join("\t"))});
   var text=lines.join("\n"),btn=$("copy");
   function done(ok){btn.textContent=ok?"Copied!":"Copy failed";setTimeout(function(){btn.textContent="Copy table"},1800)}
   function fallback(){
@@ -561,6 +603,73 @@ $("copy").onclick=function(){
   }
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true)},fallback)}else fallback();
 };
+
+/* ---------- graph ---------- */
+var cvG=$("cvGraph"),cg=cvG.getContext("2d"),gsize={w:300,h:240};
+var PAL_L=["#2f5fd0","#0f8b7d","#b45309","#9333ea","#c2185b","#4d7c0f"],PAL_D=["#7c9bff","#2dd4bf","#fbbf24","#c084fc","#f472b6","#a3e635"];
+function pal(){return (mql&&mql.matches)?PAL_D:PAL_L}
+function comboKey(k){return k.L+"|"+k.bands+"|"+k.ang}
+function comboIdx(k){var key=comboKey(k),i=S.combos.indexOf(key);if(i<0){S.combos.push(key);i=S.combos.length-1}return i}
+function comboStyle(i){return {c:pal()[i%6],m:(i+Math.floor(i/6))%6}}
+function comboLabel(k){return trim(k.L)+" cm · "+k.bands+(k.bands===1?" band":" bands")+" · "+k.ang+"°"}
+function marker(ctx,shape,x,y,r,color,ring){
+  ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin="round";ctx.lineCap="round";
+  ctx.beginPath();
+  if(shape===0)ctx.arc(x,y,r,0,7);
+  else if(shape===1)ctx.rect(x-r*.85,y-r*.85,r*1.7,r*1.7);
+  else if(shape===2){ctx.moveTo(x,y-r*1.1);ctx.lineTo(x+r*1.05,y+r*.85);ctx.lineTo(x-r*1.05,y+r*.85);ctx.closePath()}
+  else if(shape===3){ctx.moveTo(x,y-r*1.2);ctx.lineTo(x+r*1.2,y);ctx.lineTo(x,y+r*1.2);ctx.lineTo(x-r*1.2,y);ctx.closePath()}
+  if(shape<=3){ctx.fill();if(ring){ctx.strokeStyle=css("--ink");ctx.lineWidth=2.5;ctx.stroke()}}
+  else{
+    if(ring){ctx.strokeStyle=css("--ink");ctx.lineWidth=6;crossPath(ctx,shape,x,y,r);ctx.stroke();ctx.strokeStyle=color;ctx.lineWidth=3}
+    crossPath(ctx,shape,x,y,r);ctx.lineWidth=ring?3:2.5;ctx.stroke();
+  }
+}
+function crossPath(ctx,shape,x,y,r){ctx.beginPath();r*=1.1;
+  if(shape===4){ctx.moveTo(x-r,y-r);ctx.lineTo(x+r,y+r);ctx.moveTo(x+r,y-r);ctx.lineTo(x-r,y+r)}
+  else{ctx.moveTo(x-r*1.2,y);ctx.lineTo(x+r*1.2,y);ctx.moveTo(x,y-r*1.2);ctx.lineTo(x,y+r*1.2)}}
+function niceStep(x){var p=Math.pow(10,Math.floor(Math.log10(x))),n=x/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p}
+function drawGraph(){
+  var r=cvG.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  var w=Math.max(100,Math.round(r.width)),h=Math.max(80,Math.round(r.height));
+  if(cvG.width!==Math.round(w*dpr)||cvG.height!==Math.round(h*dpr)){cvG.width=Math.round(w*dpr);cvG.height=Math.round(h*dpr)}
+  var ctx=cg;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  var fs=Math.max(12,Math.min(14,w/36)),muted=css("--muted"),line=css("--line");
+  var padL=Math.round(fs*3.2),padR=24,padT=28,padB=Math.round(fs*3.6);
+  var maxD=0;S.shots.forEach(function(k){maxD=Math.max(maxD,k.m.d)});
+  var step=niceStep(Math.max(maxD,3)/5),ymax=Math.max(step*3,Math.ceil(maxD*1.05/step)*step);
+  var X=function(f){return padL+(f-10)/80*(w-padL-padR)},Y=function(d){return h-padB-d/ymax*(h-padB-padT)};
+  ctx.font="600 "+fs+"px system-ui,sans-serif";ctx.fillStyle=muted;ctx.strokeStyle=line;ctx.lineWidth=1;
+  ctx.textBaseline="middle";ctx.textAlign="right";
+  for(var d=0;d<=ymax+1e-9;d+=step){var y=Math.round(Y(d))+.5;ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();ctx.fillText(String(Math.round(d*100)/100),padL-8,y)}
+  ctx.textAlign="center";ctx.textBaseline="top";
+  for(var f=10;f<=90;f+=10){var x=Math.round(X(f))+.5;ctx.beginPath();ctx.moveTo(x,h-padB);ctx.lineTo(x,h-padB+5);ctx.stroke();ctx.fillText(f+"%",x,h-padB+8)}
+  ctx.fillStyle=css("--ink");ctx.textBaseline="bottom";ctx.fillText("Fulcrum position (% from the band end)",padL+(w-padL-padR)/2,h-4);
+  ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText("Distance (m)",8,4);
+  if(!S.shots.length){ctx.fillStyle=muted;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("Launch to add your first dot",padL+(w-padL-padR)/2,padT+(h-padB-padT)/2)}
+  var last=S.shots[S.shots.length-1];
+  S.shots.forEach(function(k){if(k===last)return;var st=comboStyle(comboIdx(k));ctx.globalAlpha=.9;marker(ctx,st.m,X(k.f),Y(k.m.d),5,st.c,false)});
+  ctx.globalAlpha=1;
+  if(last){var st=comboStyle(comboIdx(last));marker(ctx,st.m,X(last.f),Y(last.m.d),7,st.c,true)}
+  cvG.setAttribute("aria-label","Scatter graph of distance against fulcrum position, "+S.shots.length+" launches"+(last?". Latest: fulcrum "+last.f+" percent, "+fmt(last.m.d,2)+" meters.":". No launches yet."));
+  /* legend */
+  var lg=$("legend"),html="";
+  S.combos.forEach(function(key,i){
+    var parts=key.split("|"),k={L:+parts[0],bands:+parts[1],ang:+parts[2]},st=comboStyle(i);
+    html+='<span><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true">'+legendShape(st.m,st.c)+'</svg>'+comboLabel(k)+'</span>';
+  });
+  lg.innerHTML=html;
+}
+function legendShape(m,c){
+  if(m===0)return '<circle r="5" fill="'+c+'"/>';
+  if(m===1)return '<rect x="-4.5" y="-4.5" width="9" height="9" fill="'+c+'"/>';
+  if(m===2)return '<path d="M0-6L6 5H-6Z" fill="'+c+'"/>';
+  if(m===3)return '<path d="M0-6.5L6.5 0 0 6.5-6.5 0Z" fill="'+c+'"/>';
+  if(m===4)return '<path d="M-5-5L5 5M5-5L-5 5" stroke="'+c+'" stroke-width="2.6" stroke-linecap="round"/>';
+  return '<path d="M-6 0H6M0-6V6" stroke="'+c+'" stroke-width="2.6" stroke-linecap="round"/>';
+}
+if(window.ResizeObserver){new ResizeObserver(drawGraph).observe(cvG)}
+if(mql&&mql.addEventListener)mql.addEventListener("change",drawGraph);
 
 /* ---------- controls ---------- */
 function syncUI(){
@@ -586,9 +695,19 @@ $("fulcrum").addEventListener("input",function(e){S.f=+e.target.value;syncUI()})
 $("fMinus").onclick=function(){S.f=Math.max(10,S.f-1);$("fulcrum").value=S.f;syncUI()};
 $("fPlus").onclick=function(){S.f=Math.min(90,S.f+1);$("fulcrum").value=S.f;syncUI()};
 $("angle").addEventListener("input",function(e){S.ang=+e.target.value;syncUI()});
-document.querySelectorAll('input[name=L]').forEach(function(r){r.addEventListener("change",function(){S.L=+r.value;syncUI()})});
+document.querySelectorAll('input[name=L]').forEach(function(r){r.addEventListener("change",function(){
+  S.isMine=r.value==="mine";$("mineBox").hidden=!S.isMine;S.L=S.isMine?S.mine:+r.value;syncUI()})});
 document.querySelectorAll('input[name=B]').forEach(function(r){r.addEventListener("change",function(){S.bands=+r.value;syncUI()})});
 $("launch").onclick=launch;
+$("guess").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();launch()}});
+$("mineL").addEventListener("input",function(e){
+  var v=parseFloat(e.target.value),h=$("mineHint");
+  if(isFinite(v)&&v>=10&&v<=100){S.mine=v;if(S.isMine){S.L=v;syncUI()}h.className="hint";h.textContent="Measure end to end, from 10 to 100 cm."}
+  else{h.className="hint err";h.textContent="Type a length from 10 to 100 cm."}
+});
+$("mineL").addEventListener("blur",function(e){
+  var v=parseFloat(e.target.value);if(!isFinite(v))v=S.mine;v=Math.max(10,Math.min(100,v));
+  e.target.value=v;S.mine=v;if(S.isMine){S.L=v;syncUI()}$("mineHint").className="hint";$("mineHint").textContent="Measure end to end, from 10 to 100 cm."});
 
 function newTarget(){
   S.target.d=Math.round((2+Math.random()*4)*10)/10;
@@ -603,7 +722,7 @@ $("tSwitch").onclick=function(){
 };
 $("newT").onclick=newTarget;
 
-syncUI();resize();
+syncUI();resize();drawGraph();
 })();
 </script>
 </body>
