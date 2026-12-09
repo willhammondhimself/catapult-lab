@@ -568,6 +568,11 @@ function syncUI(){
   $("sm").innerHTML=fmt(m.sm,1)+"<small>&times;</small>";
   $("maNote").textContent=m.ma<0.95?"Below 1: you push harder, the ball end moves faster.":m.ma>1.05?"Above 1: the push is easier, but the ball end moves slower.":"About 1: the push and the ball end move about the same.";
   $("fMinus").disabled=S.f<=10;$("fPlus").disabled=S.f>=90;
+  if(!S.busy&&S.n>0){
+    $("tDist").classList.add("dim");$("tSpeed").classList.add("dim");
+    $("dNote").textContent="Your last shot. Launch to test this setting.";
+    $("vNote").textContent="From your last shot.";
+  }
   kick();
 }
 $("fulcrum").addEventListener("input",function(e){S.f=+e.target.value;syncUI()});
