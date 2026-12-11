@@ -56,7 +56,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;line-height:16px}
 .left,.right{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);position:relative;min-height:0}
 .stage{overflow:hidden;display:flex;flex-direction:column}
-#build{flex:5 1 0}
+#build{flex:6 1 0}
 #range{flex:3 1 0}
 .cv{position:relative;flex:1 1 auto;min-height:0}
 .cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -112,6 +112,11 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
 #fulcrum::-webkit-slider-thumb{border-color:var(--accent)}
 #fulcrum::-moz-range-thumb{border-color:var(--accent)}
 .ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:0 48px}
+.dropctl{margin:8px 0 0}
+.dropctl .fl{margin-bottom:0;min-height:26px;font-size:13px;color:var(--muted)}
+.dropctl .fl output{color:var(--ink);font-size:14px}
+.dropctl input[type=range]{height:34px}
+#drop::-webkit-slider-thumb{border-color:var(--ink)}
 .launchrow{display:flex;gap:10px;align-items:flex-end;margin-top:12px}
 .guess{flex:0 0 138px}
 .guess .hrow{margin-bottom:2px;height:22px}
@@ -238,7 +243,7 @@ tbody tr:first-child td{background:color-mix(in srgb,var(--accent) 7%,transparen
   <main class="main">
     <div class="left">
       <section class="card stage" id="build" aria-label="Your catapult, side view">
-        <button class="chip" id="chip" aria-haspopup="dialog" aria-expanded="false"><span id="chipTxt">30 cm · 2 bands · 45°</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="chip" id="chip" aria-haspopup="dialog" aria-expanded="false"><span id="chipTxt">30 cm arm · 45°</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="cv"><canvas id="cvBuild" role="img" aria-label="Side view of the catapult"></canvas></div>
       </section>
       <section class="card stage" id="range" aria-label="Flight and distance">
@@ -260,10 +265,14 @@ tbody tr:first-child td{background:color-mix(in srgb,var(--accent) 7%,transparen
         <div class="big"><span id="fPct">67%</span><div class="arms"><span class="l" id="loadTxt"></span><span class="e" id="effortTxt"></span></div></div>
         <div class="sliderrow">
           <button class="nudge" id="fMinus" aria-label="Move fulcrum toward the ball, left">&lsaquo;</button>
-          <input type="range" id="fulcrum" min="10" max="90" step="1" value="60" aria-label="Fulcrum position, as a percent of the arm length measured from the ball end. Left is toward the ball, right is toward the band.">
-          <button class="nudge" id="fPlus" aria-label="Move fulcrum toward the band, right">&rsaquo;</button>
+          <input type="range" id="fulcrum" min="10" max="90" step="1" value="60" aria-label="Fulcrum position, as a percent of the arm length measured from the ball end. Left is toward the ball, right is toward the weight.">
+          <button class="nudge" id="fPlus" aria-label="Move fulcrum toward the weight, right">&rsaquo;</button>
         </div>
-        <div class="ends"><span>toward the ball</span><span>toward the band</span></div>
+        <div class="ends"><span>toward the ball</span><span>toward the weight</span></div>
+        <div class="dropctl">
+          <div class="fl"><span class="l"><label for="drop">Weight height</label><button class="info" type="button" data-tip="drop" aria-label="About the weight height" aria-expanded="false"></button></span><output id="dropOut" for="drop">40 cm</output></div>
+          <input type="range" id="drop" min="10" max="60" step="5" value="40" aria-label="Height the 1 kilogram weight is dropped from, in centimeters above the cup">
+        </div>
         <div class="launchrow">
           <div class="guess"><div class="hrow"><label class="lbl" for="guess">Your guess (m)</label><button class="info" type="button" data-tip="guess" aria-label="About guessing" aria-expanded="false"></button></div><input type="number" id="guess" inputmode="decimal" min="0" step="any" placeholder="optional" autocomplete="off"></div>
           <button class="launch" id="launch">Launch</button>
@@ -288,7 +297,7 @@ tbody tr:first-child td{background:color-mix(in srgb,var(--accent) 7%,transparen
     <div class="tw">
       <table>
         <thead><tr>
-          <th scope="col">#</th><th scope="col" title="Arm length">Arm cm</th><th scope="col" title="Fulcrum position, percent of the arm from the ball end">Fulcrum</th><th scope="col" title="Effort arm (band side)">Effort cm</th><th scope="col" title="Load arm (ball side)">Load cm</th><th scope="col" title="Mechanical advantage = effort arm / load arm">MA</th><th scope="col">Bands</th><th scope="col">Angle</th><th scope="col">Distance</th><th scope="col" title="Your guess before launching">Guess</th><th scope="col" title="How far your guess was from the actual distance">Off by</th>
+          <th scope="col">#</th><th scope="col" title="Arm length">Arm cm</th><th scope="col" title="Fulcrum position, percent of the arm from the ball end">Fulcrum</th><th scope="col" title="Effort arm (weight side)">Effort cm</th><th scope="col" title="Load arm (ball side)">Load cm</th><th scope="col" title="Mechanical advantage = effort arm / load arm">MA</th><th scope="col" title="Height the 1 kg weight was dropped from">Drop</th><th scope="col">Angle</th><th scope="col">Distance</th><th scope="col" title="Your guess before launching">Guess</th><th scope="col" title="How far your guess was from the actual distance">Off by</th>
         </tr></thead>
         <tbody id="rows"></tbody>
       </table>
@@ -302,9 +311,11 @@ tbody tr:first-child td{background:color-mix(in srgb,var(--accent) 7%,transparen
   <ol>
     <li>What happens to the distance as you move the fulcrum toward the ball? Is there a best spot? Why?</li>
     <li>Mechanical advantage below 1 versus above 1: what do you gain and what do you lose?</li>
-    <li>Predict, then test: where should the fulcrum go to hit 4 m? (Type your guess in the box next to Launch.)</li>
+    <li>Predict, then test: where should the fulcrum go to hit 3 m? (Type your guess in the box next to Launch.)</li>
+    <li>Keep the fulcrum where it is and raise the weight. What happens to the distance, and why? (It falls from higher, so it hits the arm faster.)</li>
   </ol>
-  <p class="note">Simplified model: rubber band stores energy like a spring, 60% reaches the arm and ball, air drag included. Real catapults will differ, but the trend matches. The best fulcrum spot comes from two things pulling against each other: a longer effort arm stretches the band more, while a longer load arm makes the ball end move faster.</p>
+  <p class="note"><b>Why a mechanical advantage below 1 throws farther.</b> The 1 kg weight is about 20 times heavier than the 46 g ball, so the weight has plenty of energy and the ball is easy to speed up. A long load arm makes the ball end move 1 &divide; MA times as fast as the weight end, so the ball gets more of that energy as speed. Push the fulcrum too far toward the weight and the weight lands so close to the fulcrum that it hardly turns the arm, so there is a best spot, near 80% in this model (MA about 0.25).</p>
+  <p class="note" style="margin-top:10px">Simplified model: the weight falls from the height you pick, lands in the cup on the effort end and stays there (a perfectly sticky hit). Then the arm swings to the stop and gravity does a bit more work on it. Rigid arm, no friction at the pivot, air drag on the ball. Real catapults will differ, but the trend matches.</p>
 </div>
 
 <div class="pop" id="popSetup" role="dialog" aria-label="Catapult setup" tabindex="-1">
@@ -321,13 +332,6 @@ tbody tr:first-child td{background:color-mix(in srgb,var(--accent) 7%,transparen
       <p class="hint" id="mineHint">cm, from 10 to 100</p>
     </div>
   </fieldset>
-  <fieldset class="field"><div class="fl"><span class="l"><span id="bandLbl">Rubber bands</span><button class="info" type="button" data-tip="bands" aria-label="About rubber bands" aria-expanded="false"></button></span></div>
-    <div class="seg" role="radiogroup" aria-labelledby="bandLbl">
-      <input type="radio" name="B" id="B1" value="1"><label for="B1">1</label>
-      <input type="radio" name="B" id="B2" value="2" checked><label for="B2">2</label>
-      <input type="radio" name="B" id="B3" value="3"><label for="B3">3</label>
-    </div>
-  </fieldset>
   <div class="field">
     <div class="fl"><span class="l"><label for="angle">Launch angle</label><button class="info" type="button" data-tip="angle" aria-label="About launch angle" aria-expanded="false"></button></span><output id="angOut">45&deg;</output></div>
     <input type="range" id="angle" min="30" max="70" step="5" value="45">
@@ -337,7 +341,7 @@ tbody tr:first-child td{background:color-mix(in srgb,var(--accent) 7%,transparen
 <div class="pop" id="popTarget" role="dialog" aria-label="Target challenge" tabindex="-1">
   <div class="fl" style="margin:0"><button class="switch" id="tSwitch" role="switch" aria-checked="false"><span class="sw"></span>Target challenge</button><button class="info" type="button" data-tip="target" aria-label="About the target challenge" aria-expanded="false"></button></div>
   <div id="tBody" hidden>
-    <div class="tbig" id="tBig">4.0 m</div>
+    <div class="tbig" id="tBig">3.0 m</div>
     <p class="tmsg" id="tMsg" aria-live="polite"></p>
     <button class="btn" id="newT">New target</button>
   </div>
@@ -349,7 +353,7 @@ tbody tr:first-child td{background:color-mix(in srgb,var(--accent) 7%,transparen
 (function(){
 "use strict";
 /* ---------- physics ---------- */
-var G=9.8, BALL=0.046, ETA=0.6, TH0=0.70, K_BAND=360, BAND_MULT=[0,0.6,1,1.35]; /* N/m for 2 bands; extra bands add less (they stretch less, rest on each other) */
+var G=9.8, BALL=0.046, TH0=0.70, WEIGHT=1; /* kg: the real class catapult uses a 1 kg counterweight */
 var CD=0.25, RHO=1.2, DIAM=0.0427, KD=0.5*RHO*CD*Math.PI*Math.pow(DIAM/2,2)/BALL; /* air drag per unit mass: a = -KD*|v|*v */
 function flight(x0,h0,vx,vy){
   /* RK4, dt = 2 ms, until the ball reaches the ground (y = 0) */
@@ -372,20 +376,29 @@ function flight(x0,h0,vx,vy){
   return {ts:ts,xs:xs,ys:ys,tf:t,d:x,apex:apex,apexX:apexX};
 }
 var simCache={};
-function sim(Lcm,fPct,bands,angDeg){
-  var key=Lcm+"|"+fPct+"|"+bands+"|"+angDeg;
+function sim(Lcm,fPct,dropCm,angDeg){
+  var key=Lcm+"|"+fPct+"|"+dropCm+"|"+angDeg;
   if(simCache[key])return simCache[key];
-  var L=Lcm/100, b=L*fPct/100, a=L-b, M=0.03*L/0.30;
-  var I=M*(a*a*a+b*b*b)/(3*L);
-  var E=0.5*(K_BAND*BAND_MULT[bands])*Math.pow(a*TH0,2);
-  var v=b*Math.sqrt(2*ETA*E/(I+BALL*b*b));
+  var L=Lcm/100, b=L*fPct/100, a=L-b, M=0.03*L/0.30, hd=dropCm/100;
+  var I=M*(a*a*a+b*b*b)/(3*L);            /* arm alone, about the fulcrum */
+  var Itot=I+WEIGHT*a*a+BALL*b*b;         /* arm + weight sitting in the cup + ball */
+  /* 1. The 1 kg weight falls hd and lands in the cup on the effort end. It sticks, so the hit is perfectly
+        inelastic: angular momentum about the fulcrum is conserved (the weight's lever arm is a*cos(TH0) when cocked). */
+  var v0=Math.sqrt(2*G*hd);
+  var w0=WEIGHT*v0*a*Math.cos(TH0)/Itot;
+  /* 2. The arm swings from cocked (ball end TH0 below horizontal) to the stop (ball end phi above horizontal).
+        Gravity does work: the weight and the heavy effort side of the arm go down, the ball goes up. */
+  var th=angDeg*Math.PI/180, phi=Math.PI/2-th;
+  var drop=Math.sin(TH0)+Math.sin(phi);   /* how far the effort end falls, per meter of effort arm */
+  var work=G*drop*(WEIGHT*a+M*(a-b)/2-BALL*b);
+  var w=Math.sqrt(Math.max(0,w0*w0+2*work/Itot));
+  var v=b*w;                              /* ball speed when the arm hits the stop */
   /* the ball end swings up and over: the arm stops phi above horizontal on the ball side (pointing up and back),
      so the ball leaves at elevation theta = 90 deg - phi, from behind the fulcrum */
-  var th=angDeg*Math.PI/180, phi=Math.PI/2-th;
   var h0=0.08+b*Math.sin(phi), x0=-b*Math.cos(phi);
   var vx=v*Math.cos(th), vy=v*Math.sin(th);
   var f=flight(x0,h0,vx,vy);
-  var r={a:a,b:b,v:v,phi:phi,vx:vx,vy:vy,h0:h0,x0:x0,pts:f,tf:f.tf,d:f.d,apex:f.apex,apexX:f.apexX,ma:a/b,sm:b/a};
+  var r={a:a,b:b,v:v,v0:v0,w:w,phi:phi,vx:vx,vy:vy,h0:h0,x0:x0,pts:f,tf:f.tf,d:f.d,apex:f.apex,apexX:f.apexX,ma:a/b,sm:b/a};
   if(Object.keys(simCache).length>600)simCache={};
   simCache[key]=r;return r;
 }
@@ -397,17 +410,18 @@ function trajPoint(m,t){
   return [P.xs[i]+(P.xs[i+1]-P.xs[i])*f,P.ys[i]+(P.ys[i+1]-P.ys[i])*f];
 }
 function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
-window.CatapultLab={sim:sim};
+window.CatapultLab={sim:sim,WEIGHT:WEIGHT};
 
 /* ---------- state ---------- */
-var S={L:30,mine:30,isMine:false,combos:[],best:{},f:60,bands:2,ang:45,shots:[],n:0,target:{on:false,d:4},busy:false};
-var A={phi:-TH0,cup:true,zoom:1,swing:null,wob:null,tween:null,zt:null,flight:null,bounce:null,dust:[],confetti:[],flash:null,raf:0,s:0};
+var S={L:30,mine:30,isMine:false,combos:[],best:{},f:60,h:40,ang:45,shots:[],n:0,target:{on:false,d:3},busy:false};
+var DROP_VIS=15, WB=5; /* the picture is to scale up to DROP_VIS cm of drop, then breaks; WB = drawn weight size, cm */
+var A={wf:0,dropping:null,phi:-TH0,cup:true,zoom:1,swing:null,wob:null,tween:null,zt:null,flight:null,bounce:null,dust:[],confetti:[],flash:null,raf:0,s:0};
 var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)");
 function reduced(){return !!(reduce&&reduce.matches)}
 var $=function(i){return document.getElementById(i)};
 function fmt(x,d){return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d)}
 function trim(x){return String(Math.round(x*10)/10)}
-function cur(){return sim(S.L,S.f,S.bands,S.ang)}
+function cur(){return sim(S.L,S.f,S.h,S.ang)}
 function dark(){return document.documentElement.getAttribute("data-theme")==="dark"}
 function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
 var INFO='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="7.2" stroke="currentColor" stroke-width="1.5"/><path d="M9 8.2v4.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="5.6" r="1" fill="currentColor"/></svg>';
@@ -449,9 +463,10 @@ function ball(ctx,x,y,r,rot){
 }
 
 /* ---------- builder drawing ---------- */
-/* The ball (load) end is on the LEFT, the band (effort) end on the RIGHT.
-   phi = how far the ball end is above horizontal. Cocked: -TH0 (ball end held down). On release the band
-   pulls its end down and the ball end swings up and over to the stop at phi = 90 deg - launch angle. */
+/* The ball (load) end is on the LEFT, the weight (effort) end on the RIGHT.
+   phi = how far the ball end is above horizontal. Cocked: -TH0 (ball end held down). On release the 1 kg weight
+   drops into the cup on the effort end (A.wf goes 0 to 1), then the arm swings the ball end up and over to the
+   stop at phi = 90 deg - launch angle. */
 function drawBuild(){
   var ctx=cb,w=size.b.w,h=size.b.h,m=cur(),L=S.L;
   var fs=clamp(w/58,12,15);
@@ -459,7 +474,8 @@ function drawBuild(){
   var a=m.a*100,b=m.b*100,phiS=m.phi;
   var gb=28,gy=h-gb;
   var Hp=Math.max(8,b*Math.sin(TH0)+2.5,a*Math.sin(phiS)+2);
-  var need=Math.max(Hp+b*Math.sin(phiS),Hp+a*Math.sin(TH0))+4;
+  var hv=Math.min(S.h,DROP_VIS);
+  var need=Math.max(Hp+b*Math.sin(phiS),Hp+a*Math.sin(TH0)+hv+WB+1)+4;
   var sT=Math.min(0.74*w/L,0.9*(gy-10)/need);
   if(!A.s||reduced())A.s=sT;else{A.s+=(sT-A.s)*0.25;if(Math.abs(sT-A.s)>0.02)kick();else A.s=sT}
   var s=A.s;
@@ -486,16 +502,8 @@ function drawBuild(){
   ctx.strokeStyle="rgba(16,27,46,.28)";ctx.lineWidth=1;ctx.stroke();
   ctx.fillStyle=muted;ctx.font="650 "+fs+"px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillText("fulcrum "+S.f+"%",px,gy+gb/2+3);
-  /* band: from the right (effort) end down to a ground anchor */
   var Ex=px-ux*a*s,Ey=py-uy*a*s;
-  var ax=px+Math.cos(TH0)*a*s+6;
   ctx.lineCap="round";
-  for(var i=0;i<S.bands;i++){
-    var off=(i-(S.bands-1)/2)*5.5;
-    ctx.strokeStyle=css("--band");ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ax+off,gy);ctx.lineTo(Ex+off*.4,Ey);ctx.stroke();
-    ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ax+off-.8,gy);ctx.lineTo(Ex+off*.4-.8,Ey);ctx.stroke();
-  }
-  ctx.fillStyle=css("--band");ctx.beginPath();ctx.arc(ax,gy,4.5,0,7);ctx.fill();
   /* wooden arm (drawn from the effort end to the load end) */
   var Lx=px+ux*b*s,Ly=py+uy*b*s;
   var ang=Math.atan2(Ly-Ey,Lx-Ex),len=Math.hypot(Lx-Ex,Ly-Ey),effLen=a*s;
@@ -514,6 +522,25 @@ function drawBuild(){
   /* pivot pin */
   ctx.fillStyle="#d6dce6";ctx.strokeStyle="#5b6678";ctx.lineWidth=2;
   ctx.beginPath();ctx.arc(px,py,Math.max(3.5,thick*.3),0,7);ctx.fill();ctx.stroke();
+  /* 1 kg weight: held above the cup on the effort end, falls in, then rides the arm */
+  (function(){
+    var bw=clamp(WB*s*1.15,16,34),bh=clamp(WB*s,14,30),topArm=Ey-thick/2;
+    var rise=hv*s*(1-A.wf),by=topArm-rise-bh;
+    if(A.wf<0.999){
+      ctx.save();ctx.setLineDash([3,5]);ctx.strokeStyle=muted;ctx.globalAlpha=.6;ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.moveTo(Ex+bw/2+8,topArm);ctx.lineTo(Ex+bw/2+8,topArm-hv*s-bh);ctx.stroke();ctx.restore();
+      if(S.h>DROP_VIS){ctx.strokeStyle=css("--card");ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(Ex+bw/2+2,topArm-hv*s*.5-3);ctx.lineTo(Ex+bw/2+14,topArm-hv*s*.5+3);ctx.stroke();
+        ctx.strokeStyle=muted;ctx.lineWidth=1.6;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(Ex+bw/2+2,topArm-hv*s*.5-3);ctx.lineTo(Ex+bw/2+14,topArm-hv*s*.5-0);ctx.moveTo(Ex+bw/2+2,topArm-hv*s*.5+0);ctx.lineTo(Ex+bw/2+14,topArm-hv*s*.5+3);ctx.stroke()}
+    }
+    /* cup: a small tray under the weight that rides on the arm */
+    ctx.strokeStyle="#b78a4e";ctx.lineWidth=3;ctx.lineCap="round";ctx.beginPath();
+    ctx.moveTo(Ex-bw/2-3,topArm-bh*.35);ctx.lineTo(Ex-bw/2-3,topArm);ctx.lineTo(Ex+bw/2+3,topArm);ctx.lineTo(Ex+bw/2+3,topArm-bh*.35);ctx.stroke();
+    var g=ctx.createLinearGradient(Ex-bw/2,0,Ex+bw/2,0);
+    g.addColorStop(0,dark()?"#44506a":"#5d6b84");g.addColorStop(.5,dark()?"#5a6985":"#7a889f");g.addColorStop(1,dark()?"#3d485f":"#566480");
+    ctx.fillStyle=g;rr(ctx,Ex-bw/2,by,bw,bh,3);ctx.fill();ctx.strokeStyle="rgba(16,27,46,.45)";ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle="#f4f7fb";ctx.font="750 "+clamp(bh*.42,9,13)+"px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("1 kg",Ex,by+bh/2+.5);
+    if(A.wf<0.02&&!A.dropping){pill(ctx,"Drop "+S.h+" cm",Ex+bw/2+8+60,topArm-hv*s*.5-bh*.3,css("--ink"),fs,w)}
+  })();
   /* cup + ball on the left end */
   var r=clamp(1.9*s,5,20);
   var Bx=Lx-ux*r*.25+nx*(thick/2+r*.7),By=Ly-uy*r*.25+ny*(thick/2+r*.7);
@@ -538,7 +565,7 @@ function visibleShots(){
 }
 function rangeScale(){
   var w=size.r.w,h=size.r.h,sh=visibleShots();
-  var needR=8,needH=1.6,negM=0.3;
+  var needR=6,needH=1.6,negM=0.3;
   sh.forEach(function(k){needR=Math.max(needR,k.m.d+0.7);needH=Math.max(needH,k.m.apex+0.35);negM=Math.max(negM,-k.m.x0+0.15)});
   if(S.target.on)needR=Math.max(needR,S.target.d+0.8);
   var padL=14,padR=16,gb=28,top=16;
@@ -642,6 +669,12 @@ ctx.fillStyle="#9aa6bb";rr(ctx,x0-5,gy-12,10,12,2);ctx.fill();
 function easeOut(t){return 1-Math.pow(1-t,3)}
 function frame(now){
   A.raf=0;var busy=false;
+  if(A.dropping){
+    var D=A.dropping,dp=Math.min(1,(now-D.t0)/D.dur);
+    A.wf=dp*dp;
+    if(dp>=1){A.wf=1;A.dropping=null;A.swing={t0:now,dur:200,from:A.phi,to:D.shot.m.phi,shot:D.shot};zoomTo(1.2,250,easeOut,0);busy=true}
+    else busy=true;
+  }
   if(A.swing){
     var Sw=A.swing,p=Math.min(1,(now-Sw.t0)/Sw.dur);
     A.phi=Sw.from+(Sw.to-Sw.from)*p*p;
@@ -657,7 +690,7 @@ function frame(now){
     if(tw>0.55){A.phi=A.wob.to;A.wob=null}
     else{A.phi=A.wob.to-0.13*Math.exp(-7*tw)*Math.sin(2*Math.PI*3.6*tw);busy=true}
   }
-  if(A.tween){var T=A.tween,tp=Math.min(1,(now-T.t0)/T.ms);A.phi=T.from+(T.to-T.from)*T.ease(tp);
+  if(A.tween){var T=A.tween,tp=Math.min(1,(now-T.t0)/T.ms);A.phi=T.from+(T.to-T.from)*T.ease(tp);if(A.recocking)A.wf=1-T.ease(tp);
     if(tp>=1){var dn=T.done;A.tween=null;if(dn)dn(now)}else busy=true}
   if(A.zt){var Z=A.zt,zp=clamp((now-Z.t0-Z.delay)/Z.ms,0,1);A.zoom=Z.from+(Z.to-Z.from)*Z.ease(zp);if(zp>=1)A.zt=null;else busy=true}
   if(A.flight){var F=A.flight;F.p=Math.min(1,(now-F.t0)/F.dur);if(F.p>=1)land(now);else busy=true}
@@ -682,13 +715,13 @@ function launch(){
   S.busy=true;$("launch").disabled=true;hideBadge();
   var m=cur();
   var g=parseFloat(String($("guess").value).replace(",","."));
-  var shot={m:m,L:S.L,bands:S.bands,ang:S.ang,f:S.f,guess:(isFinite(g)&&g>0)?Math.round(g*100)/100:null};
+  var shot={m:m,L:S.L,drop:S.h,ang:S.ang,f:S.f,guess:(isFinite(g)&&g>0)?Math.round(g*100)/100:null};
   $("guess").value="";
   $("vv").innerHTML=fmt(m.v,1)+"<small>m/s</small>";$("tSpeed").classList.remove("dim");
   $("dd").innerHTML="&hellip;";$("tDist").classList.add("dim");$("dNote").textContent="";
-  if(reduced()){A.phi=m.phi;A.cup=false;S.shots.push(shot);record(shot,performance.now());recock();return}
-  A.swing={t0:performance.now(),dur:200,from:A.phi,to:m.phi,shot:shot};
-  zoomTo(1.2,250,easeOut,0);kick();
+  if(reduced()){A.wf=1;A.phi=m.phi;A.cup=false;S.shots.push(shot);record(shot,performance.now());recock();return}
+  /* the weight falls in real time, slowed a little so it is easy to watch */
+  A.dropping={t0:performance.now(),dur:clamp(Math.sqrt(2*S.h/100/G)*1600,260,620),shot:shot};kick();
 }
 function land(now){
   var shot=A.flight.shot;A.flight=null;S.shots.push(shot);
@@ -701,7 +734,8 @@ function land(now){
   setTimeout(recock,reduced()?0:450);
 }
 function recock(){
-  tween(-TH0,reduced()?0:380,easeOut,function(){A.cup=true;S.busy=false;$("launch").disabled=false;kick()});
+  A.recocking=true;
+  tween(-TH0,reduced()?0:380,easeOut,function(){A.wf=0;A.recocking=false;A.cup=true;S.busy=false;$("launch").disabled=false;kick()});
 }
 var badgeT=0;
 function hideBadge(){clearTimeout(badgeT);$("badge").classList.remove("show")}
@@ -737,7 +771,7 @@ function celebrate(now){
 /* ---------- table ---------- */
 function addRow(k){
   var tr=document.createElement("tr");
-  var cells=[k.n,k.L,k.f+"%",trim(k.m.a*100),trim(k.m.b*100),fmt(k.m.ma,2),k.bands,k.ang+"°",fmt(k.m.d,2)+" m",k.guess!=null?String(k.guess)+" m":"",k.guess!=null?fmt(k.off,2)+" m":""];
+  var cells=[k.n,k.L,k.f+"%",trim(k.m.a*100),trim(k.m.b*100),fmt(k.m.ma,2),k.drop+" cm",k.ang+"°",fmt(k.m.d,2)+" m",k.guess!=null?String(k.guess)+" m":"",k.guess!=null?fmt(k.off,2)+" m":""];
   cells.forEach(function(c,i){var td=document.createElement(i===0?"th":"td");if(i===0)td.scope="row";td.textContent=c;if(i===8)td.className="d";tr.appendChild(td)});
   var tb=$("rows");tb.insertBefore(tr,tb.firstChild);
   $("empty").hidden=true;updateCount();
@@ -749,9 +783,9 @@ $("clear").onclick=function(){
   A.flash=null;hideBadge();kick();
 };
 $("copy").onclick=function(){
-  var head=["Trial","Arm length (cm)","Fulcrum (%)","Effort arm (cm)","Load arm (cm)","Mechanical advantage","Bands","Launch angle (deg)","Distance (m)","Guess (m)","Off by (m)"];
+  var head=["Trial","Arm length (cm)","Fulcrum (%)","Effort arm (cm)","Load arm (cm)","Mechanical advantage","Weight height (cm)","Launch angle (deg)","Distance (m)","Guess (m)","Off by (m)"];
   var lines=[head.join("\t")];
-  S.shots.forEach(function(k){lines.push([k.n,k.L,k.f,trim(k.m.a*100),trim(k.m.b*100),fmt(k.m.ma,2),k.bands,k.ang,fmt(k.m.d,2),k.guess!=null?k.guess:"",k.guess!=null?fmt(k.off,2):""].join("\t"))});
+  S.shots.forEach(function(k){lines.push([k.n,k.L,k.f,trim(k.m.a*100),trim(k.m.b*100),fmt(k.m.ma,2),k.drop,k.ang,fmt(k.m.d,2),k.guess!=null?k.guess:"",k.guess!=null?fmt(k.off,2):""].join("\t"))});
   var text=lines.join("\n"),btn=$("copy");
   function done(ok){btn.textContent=ok?"Copied!":"Copy failed";setTimeout(function(){btn.textContent="Copy table"},1800)}
   function fallback(){
@@ -764,10 +798,10 @@ $("copy").onclick=function(){
 /* ---------- graph ---------- */
 var PAL_L=["#2f5fd0","#0f8b7d","#b45309","#9333ea","#c2185b","#4d7c0f"],PAL_D=["#7c9bff","#2dd4bf","#fbbf24","#c084fc","#f472b6","#a3e635"];
 function pal(){return dark()?PAL_D:PAL_L}
-function comboKey(k){return k.L+"|"+k.bands+"|"+k.ang}
+function comboKey(k){return k.L+"|"+k.drop+"|"+k.ang}
 function comboIdx(k){var key=comboKey(k),i=S.combos.indexOf(key);if(i<0){S.combos.push(key);i=S.combos.length-1}return i}
 function comboStyle(i){return {c:pal()[i%6],m:(i+Math.floor(i/6))%6}}
-function comboLabel(k){return trim(k.L)+" cm · "+k.bands+(k.bands===1?" band":" bands")+" · "+k.ang+"°"}
+function comboLabel(k){return trim(k.L)+" cm arm · "+k.drop+" cm drop · "+k.ang+"°"}
 function marker(ctx,shape,x,y,r,color,ring){
   ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin="round";ctx.lineCap="round";
   ctx.beginPath();
@@ -810,7 +844,7 @@ function drawGraph(){
   cvG.setAttribute("aria-label","Scatter graph of distance against fulcrum position, "+S.shots.length+" launches"+(last?". Latest: fulcrum "+last.f+" percent, "+fmt(last.m.d,2)+" meters.":". No launches yet."));
   var html="";
   S.combos.forEach(function(key,i){
-    var parts=key.split("|"),k={L:+parts[0],bands:+parts[1],ang:+parts[2]},st=comboStyle(i);
+    var parts=key.split("|"),k={L:+parts[0],drop:+parts[1],ang:+parts[2]},st=comboStyle(i);
     html+='<span><svg width="14" height="14" viewBox="-8 -8 16 16" aria-hidden="true">'+legendShape(st.m,st.c)+'</svg>'+comboLabel(k)+'</span>';
   });
   $("legend").innerHTML=html;
@@ -835,7 +869,8 @@ function syncUI(){
   $("angOut").textContent=S.ang+"°";
   $("ma").textContent=fmt(m.ma,2);
   $("sm").textContent="speed ×"+fmt(m.sm,1);
-  $("chipTxt").textContent=trim(S.L)+" cm · "+S.bands+(S.bands===1?" band":" bands")+" · "+S.ang+"°";
+  $("chipTxt").textContent=trim(S.L)+" cm arm · "+S.ang+"°";
+  $("dropOut").textContent=S.h+" cm";$("drop").setAttribute("aria-valuetext",S.h+" centimeters above the cup");
   $("fMinus").disabled=S.f<=10;$("fPlus").disabled=S.f>=90;
   if(!S.busy&&S.n>0){$("tDist").classList.add("dim");$("tSpeed").classList.add("dim")}
   kick();
@@ -846,7 +881,7 @@ $("fPlus").onclick=function(){S.f=Math.min(90,S.f+1);$("fulcrum").value=S.f;sync
 $("angle").addEventListener("input",function(e){S.ang=+e.target.value;syncUI()});
 document.querySelectorAll('input[name=L]').forEach(function(r){r.addEventListener("change",function(){
   S.isMine=r.value==="mine";$("mineBox").hidden=!S.isMine;S.L=S.isMine?S.mine:+r.value;syncUI();if(S.isMine)setTimeout(function(){$("mineL").focus()},0);if(typeof reposition==="function")reposition()})});
-document.querySelectorAll('input[name=B]').forEach(function(r){r.addEventListener("change",function(){S.bands=+r.value;syncUI()})});
+$("drop").addEventListener("input",function(e){S.h=+e.target.value;syncUI()});
 $("launch").onclick=launch;
 $("guess").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();launch()}});
 function mineHint(ok){var h=$("mineHint");h.className="hint"+(ok?"":" err");h.textContent=ok?"cm, from 10 to 100":"Type a length from 10 to 100 cm"}
@@ -859,7 +894,7 @@ $("mineL").addEventListener("blur",function(e){
   e.target.value=v;S.mine=v;if(S.isMine){S.L=v;syncUI()}mineHint(true)});
 
 function newTarget(){
-  S.target.d=Math.round((2+Math.random()*4)*10)/10;
+  S.target.d=Math.round((1.5+Math.random()*3)*10)/10;
   $("tBig").textContent=fmt(S.target.d,1)+" m";
   var tm=$("tMsg");tm.className="tmsg";tm.textContent="";kick();
 }
@@ -885,15 +920,15 @@ $("bTheme").onclick=function(){setTheme(dark()?"light":"dark",true)};
 
 /* ---------- panels: popovers, tips, sheet, modal ---------- */
 var TIPS={
-  fulcrum:"The fulcrum is the pivot the arm rests on. The load arm holds the ball (left); the effort arm is the band side (right). The percent is how far the fulcrum is from the ball end, as a share of the whole arm.",
-  ma:function(){var m=cur();return "Effort arm ÷ load arm. "+(m.ma<0.95?"Below 1: you push harder, the ball end moves faster.":m.ma>1.05?"Above 1: the push is easier, but the ball end moves slower.":"About 1: the push and the ball end move about the same.")+" The ball end moves "+fmt(m.sm,1)+" times as fast as the band end."},
+  fulcrum:"The fulcrum is the pivot the arm rests on. The load arm holds the ball (left); the effort arm is the weight side (right). The percent is how far the fulcrum is from the ball end, as a share of the whole arm.",
+  ma:function(){var m=cur();return "Effort arm ÷ load arm. "+(m.ma<0.95?"Below 1: the ball end sweeps a bigger circle than the weight end, so the ball moves faster than the weight does. With a heavy weight and a light ball, that is the way to throw far.":m.ma>1.05?"Above 1: the weight end moves farther than the ball end, so the ball moves slower than the weight. Heavy weight, light ball: most of the energy is wasted.":"About 1: the ball and the weight move at about the same speed.")+" The ball end moves "+fmt(m.sm,1)+" times as fast as the weight end."},
   speed:"How fast the ball leaves the cup, in meters per second.",
   dist:"How far the ball lands from the base of the fulcrum.",
   guess:"Predict first, then launch. The tile shows how far off you were. Leave it blank to skip.",
   graph:"Each dot is a launch. Where is the highest point? Different settings get different colors and shapes.",
   range:"Dashed lines are your earlier shots, labeled with the fulcrum percent. The ruler grows to fit long shots.",
   arm:"The length of the arm. Pick Mine to match your real catapult.",
-  bands:"More rubber bands pull harder, but three bands do not pull three times as hard.",
+  drop:"How high above the cup you hold the 1 kg weight before letting go. Higher means it lands faster and gives the arm more energy. The weight stays in the cup after it lands.",
   angle:"The angle the ball flies off at. The stop catches the arm so the ball leaves at this angle, heading toward the ruler.",
   target:"Land within 25 cm of the flag to win. New target picks a different distance."
 };
